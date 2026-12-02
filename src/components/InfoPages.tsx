@@ -39,30 +39,43 @@ const ANDY_LINKS = [
 
 const DOING_ICONS = [GraduationCap, Mic, Users, BookOpen];
 
+type CaptionLink = { text: string; href: string };
+
 // Photos for the "Out in the wild" wall, in the same order as `about.events` in the locales.
-const EVENT_PHOTOS = [
-  { src: eventBitJakarta, width: 1024, height: 768, link: { text: 'AmityAge', href: 'https://www.amityage.com/' } },
-  { src: eventMfbSurabaya, width: 1024, height: 681, link: { text: 'My First Bitcoin', href: MY_FIRST_BITCOIN_URL } },
-  { src: eventBitmelaPanel, width: 1280, height: 961, link: { text: 'Bitmela', href: 'https://thebitmela.com/' } },
+const EVENT_PHOTOS: { src: string; width: number; height: number; links?: CaptionLink[] }[] = [
+  { src: eventBitJakarta, width: 1024, height: 768, links: [{ text: 'AmityAge', href: 'https://www.amityage.com/' }] },
+  { src: eventMfbSurabaya, width: 1024, height: 681, links: [{ text: 'My First Bitcoin', href: MY_FIRST_BITCOIN_URL }] },
+  {
+    src: eventBitmelaPanel,
+    width: 1280,
+    height: 961,
+    links: [
+      { text: 'Bitshala', href: 'https://bitshala.org/' },
+      { text: 'Bitmela', href: 'https://thebitmela.com/' },
+    ],
+  },
   { src: eventBitmelaAndy, width: 768, height: 1024 },
-  { src: eventBtcThailandTitle, width: 768, height: 1024, link: { text: 'Bitcoin Thailand Conference', href: 'https://bitcointhailand.co/' } },
+  { src: eventBtcThailandTitle, width: 768, height: 1024, links: [{ text: 'Bitcoin Thailand Conference', href: 'https://bitcointhailand.co/' }] },
   { src: eventBtcThailandDemo, width: 768, height: 1024 },
-  { src: eventEducatorAcademy, width: 1024, height: 768, link: { text: 'AmityAge', href: 'https://www.amityage.com/' } },
+  { src: eventEducatorAcademy, width: 1024, height: 768, links: [{ text: 'AmityAge', href: 'https://www.amityage.com/' }] },
 ];
 
-// Turns the first mention of `link.text` in a caption into a link.
-function captionWithLink(caption: string, link?: { text: string; href: string }): ReactNode {
-  if (!link || !caption.includes(link.text)) return caption;
-  const [before, ...rest] = caption.split(link.text);
-  return (
-    <>
-      {before}
-      <a href={link.href} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-        {link.text}
+// Turns the first mention of each `links[].text` in a caption into a link.
+function captionWithLinks(caption: string, links: CaptionLink[] = []): ReactNode {
+  const found = links.filter((l) => caption.includes(l.text));
+  if (found.length === 0) return caption;
+  const pattern = new RegExp(`(${found.map((l) => l.text).join('|')})`);
+  const used = new Set<string>();
+  return caption.split(pattern).map((part, i) => {
+    const link = i % 2 === 1 && !used.has(part) ? found.find((l) => l.text === part) : undefined;
+    if (!link) return part;
+    used.add(part);
+    return (
+      <a key={i} href={link.href} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+        {part}
       </a>
-      {rest.join(link.text)}
-    </>
-  );
+    );
+  });
 }
 
 function EventWall() {
@@ -108,7 +121,7 @@ function EventWall() {
                   <MapPin size={11} strokeWidth={2.4} />
                   {text.place}
                 </span>
-                <span className="polaroid-caption">{captionWithLink(text.caption, photo.link)}</span>
+                <span className="polaroid-caption">{captionWithLinks(text.caption, photo.links)}</span>
               </figcaption>
             </figure>
           );
@@ -138,7 +151,7 @@ function EventWall() {
                 <MapPin size={11} strokeWidth={2.4} />
                 {current.text.place}
               </span>
-              <span className="polaroid-caption">{captionWithLink(current.text.caption, current.photo.link)}</span>
+              <span className="polaroid-caption">{captionWithLinks(current.text.caption, current.photo.links)}</span>
             </figcaption>
           </figure>
           <button
