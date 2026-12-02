@@ -161,8 +161,8 @@ const DOING_LINKS: Record<string, string> = {
   Bitmela: 'https://thebitmela.com/',
   'Bitcoin Thailand Conference': 'https://bitcointhailand.co/',
   AmityAge: 'https://www.amityage.com/',
-  // The workshop server's plain invite (no event id), so it keeps working after each event ends.
-  Discord: 'https://discord.gg/CrThJ4dYC',
+  // Invite that opens the workshop event. Update it when the event changes.
+  Discord: 'https://discord.gg/WCPFajB6D?event=1520663887471710248',
 };
 const DOING_LINK_PATTERN = new RegExp(`(${Object.keys(DOING_LINKS).join('|')})`);
 
