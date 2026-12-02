@@ -1298,10 +1298,13 @@ html.theme-light {
 .polaroid--2 { --tilt: 2.5deg; margin-left: -26px; z-index: 2; }
 .polaroid--3 { --tilt: -1.5deg; margin-top: -10px; z-index: 1; }
 .polaroid--4 { --tilt: 3deg; margin-left: -22px; margin-top: 14px; z-index: 2; }
+.polaroid--5 { --tilt: 2deg; margin-top: 6px; z-index: 1; }
+.polaroid--6 { --tilt: -3deg; margin-left: -24px; margin-top: -8px; z-index: 2; }
 
 /* The even photos overlap the odd ones' right edge, so keep those captions clear of it. */
 .polaroid.polaroid--1 figcaption,
-.polaroid.polaroid--3 figcaption { padding-right: 28px; }
+.polaroid.polaroid--3 figcaption,
+.polaroid.polaroid--5 figcaption { padding-right: 28px; }
 
 /* Washi tape on top of each photo. */
 .polaroid::before {
@@ -1320,6 +1323,8 @@ html.theme-light {
 .polaroid--2::before { transform: translateX(-50%) rotate(5deg); }
 .polaroid--3::before { transform: translateX(-50%) rotate(-2deg); }
 .polaroid--4::before { transform: translateX(-50%) rotate(-4deg); }
+.polaroid--5::before { transform: translateX(-50%) rotate(3deg); }
+.polaroid--6::before { transform: translateX(-50%) rotate(-3deg); }
 
 .polaroid:hover,
 .polaroid:focus-within {
@@ -1476,10 +1481,13 @@ html.theme-light {
 
   .polaroid--1 { --tilt: -2deg; }
   .polaroid.polaroid--1 figcaption,
-  .polaroid.polaroid--3 figcaption { padding-right: 4px; }
+  .polaroid.polaroid--3 figcaption,
+  .polaroid.polaroid--5 figcaption { padding-right: 4px; }
   .polaroid--2 { --tilt: 2deg; }
   .polaroid--3 { --tilt: -1.5deg; }
   .polaroid--4 { --tilt: 2deg; }
+  .polaroid--5 { --tilt: -2deg; }
+  .polaroid--6 { --tilt: 1.5deg; }
 
   .event-lightbox {
     flex-wrap: wrap;

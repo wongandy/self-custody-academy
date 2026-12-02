@@ -81,8 +81,8 @@ const th: Dictionary = {
     quote: "Bitcoin คือเสรีภาพ การถือกุญแจเองคือวิธีรักษามันไว้",
     doingTitle: "สิ่งที่ผมทำอยู่",
     doing: [
-      { title: "สอน", body: "ผมจัดเวิร์กช็อปที่ Code Orange เป็นประจำ" },
-      { title: "เป็นวิทยากร", body: "ผมเคยร่วมเวทีเสวนาเรื่องการเก็บรักษาด้วยตัวเองที่งาน Bitmela และนำเสนอโปรเจกต์นี้ที่งาน Bitcoin Thailand Conference" },
+      { title: "สอน", body: "ผมจัดเวิร์กช็อปเรื่องการเก็บรักษา Bitcoin ด้วยตัวเองที่ Code Orange เป็นประจำ มาร่วมกับเราได้ที่ Discord" },
+      { title: "เป็นวิทยากร", body: "ผมเคยร่วมเวทีเสวนาเรื่องการเก็บรักษาด้วยตัวเองที่งาน Bitmela และได้นำเสนอเว็บนี้ที่งาน Bitcoin Thailand Conference" },
       { title: "มีตอัป", body: "ผมจัดมีตอัป Bitcoin ที่เมืองเซบู แวะมาทักทายกันได้!" },
       { title: "เรียนรู้", body: "ผมผ่านการอบรมที่ Bitcoin Educators Academy ของ AmityAge ฝึกอธิบาย Bitcoin ให้เข้าใจง่ายและตอบคำถามยากๆ" },
     ],
@@ -108,6 +108,16 @@ const th: Dictionary = {
         caption: 'เรียนวิธีสอน Bitcoin ที่ Bitcoin Educators Academy ของ AmityAge',
         place: 'เชียงใหม่ ไทย · พ.ย. 2026',
         alt: 'แอนดี้และเพื่อนร่วมรุ่น Bitcoin Educators Academy ถือใบประกาศนียบัตรที่เชียงใหม่',
+      },
+      {
+        caption: 'นำเสนอเว็บนี้ที่งาน Bitcoin Thailand Conference',
+        place: 'กรุงเทพฯ ไทย · พ.ย. 2026',
+        alt: 'แอนดี้บนเวทีข้างสไลด์เปิดของ Self Custody Academy ที่งาน Bitcoin Thailand Conference ในกรุงเทพฯ',
+      },
+      {
+        caption: 'พาทุกคนดูบทเรียนแบบสดๆ',
+        place: 'กรุงเทพฯ ไทย · พ.ย. 2026',
+        alt: 'แอนดี้นั่งที่แล็ปท็อปบนเวที โดยมีแผนที่บทเรียนของ Self Custody Academy ฉายอยู่ด้านหลัง',
       },
     ],
     eventsEnlarge: 'ดูภาพใหญ่',

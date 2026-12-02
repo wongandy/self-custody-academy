@@ -5,6 +5,8 @@ import eventBitJakarta from '@/components/event-bit-jakarta.webp';
 import eventBitmelaPanel from '@/components/event-bitmela-panel.webp';
 import eventBitmelaAndy from '@/components/event-bitmela-andy.webp';
 import eventEducatorAcademy from '@/components/event-educator-academy.webp';
+import eventBtcThailandTitle from '@/components/event-btc-thailand-title.webp';
+import eventBtcThailandDemo from '@/components/event-btc-thailand-demo.webp';
 import { useI18n } from '@/lib/i18n';
 
 // Web3Forms access key. Messages sent through the contact form are delivered
@@ -41,6 +43,8 @@ const EVENT_PHOTOS = [
   { src: eventBitmelaPanel, width: 1280, height: 961, link: { text: 'Bitmela', href: 'https://thebitmela.com/' } },
   { src: eventBitmelaAndy, width: 768, height: 1024 },
   { src: eventEducatorAcademy, width: 1024, height: 768, link: { text: 'AmityAge', href: 'https://www.amityage.com/' } },
+  { src: eventBtcThailandTitle, width: 768, height: 1024, link: { text: 'Bitcoin Thailand Conference', href: 'https://bitcointhailand.co/' } },
+  { src: eventBtcThailandDemo, width: 768, height: 1024 },
 ];
 
 // Turns the first mention of `link.text` in a caption into a link.
@@ -157,6 +161,8 @@ const DOING_LINKS: Record<string, string> = {
   Bitmela: 'https://thebitmela.com/',
   'Bitcoin Thailand Conference': 'https://bitcointhailand.co/',
   AmityAge: 'https://www.amityage.com/',
+  // The workshop server's plain invite (no event id), so it keeps working after each event ends.
+  Discord: 'https://discord.gg/CrThJ4dYC',
 };
 const DOING_LINK_PATTERN = new RegExp(`(${Object.keys(DOING_LINKS).join('|')})`);
 
