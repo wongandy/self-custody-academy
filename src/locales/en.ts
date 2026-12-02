@@ -105,7 +105,7 @@ const en = {
         alt: 'Andy on stage holding a graduation certificate at the Bitcoin Indonesia x My First Bitcoin Unconference in Surabaya',
       },
       {
-        caption: 'Self-custody panel at Bitmela: the risks, the rewards, the best tools',
+        caption: 'Self-custody panel on the Bitshala stage at Bitmela: the risks, the rewards, the best tools',
         place: 'Jaipur, India · Oct 2026',
         alt: 'Andy on stage with three other panelists at Bitmela in Jaipur',
       },

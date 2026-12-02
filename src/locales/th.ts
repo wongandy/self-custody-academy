@@ -100,7 +100,7 @@ const th: Dictionary = {
         alt: 'แอนดี้บนเวทีถือใบประกาศนียบัตรจบหลักสูตร ที่งาน Unconference ของ Bitcoin Indonesia x My First Bitcoin ในสุราบายา',
       },
       {
-        caption: 'ร่วมเสวนา self-custody ที่ Bitmela: ความเสี่ยง ผลตอบแทน และเครื่องมือที่ดีที่สุด',
+        caption: 'ร่วมเสวนา self-custody บนเวที Bitshala ที่งาน Bitmela: ความเสี่ยง ผลตอบแทน และเครื่องมือที่ดีที่สุด',
         place: 'ชัยปุระ อินเดีย · ต.ค. 2026',
         alt: 'แอนดี้บนเวทีกับผู้ร่วมเสวนาอีกสามคนที่งาน Bitmela ในชัยปุระ',
       },
