@@ -1300,6 +1300,13 @@ html.theme-light {
 .polaroid--4 { --tilt: 3deg; margin-left: -22px; margin-top: 14px; z-index: 2; }
 .polaroid--5 { --tilt: 2deg; margin-top: 6px; z-index: 1; }
 .polaroid--6 { --tilt: -3deg; margin-left: -24px; margin-top: -8px; z-index: 2; }
+.polaroid--7 { --tilt: -2deg; margin-top: 8px; z-index: 1; }
+
+/* An odd photo out on the last row sits centred instead of hugging one side. */
+.polaroid:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
 
 /* The even photos overlap the odd ones' right edge, so keep those captions clear of it. */
 .polaroid.polaroid--1 figcaption,
@@ -1325,6 +1332,7 @@ html.theme-light {
 .polaroid--4::before { transform: translateX(-50%) rotate(-4deg); }
 .polaroid--5::before { transform: translateX(-50%) rotate(3deg); }
 .polaroid--6::before { transform: translateX(-50%) rotate(-3deg); }
+.polaroid--7::before { transform: translateX(-50%) rotate(2deg); }
 
 .polaroid:hover,
 .polaroid:focus-within {
@@ -1488,6 +1496,7 @@ html.theme-light {
   .polaroid--4 { --tilt: 2deg; }
   .polaroid--5 { --tilt: -2deg; }
   .polaroid--6 { --tilt: 1.5deg; }
+  .polaroid--7 { --tilt: -1.5deg; }
 
   .event-lightbox {
     flex-wrap: wrap;

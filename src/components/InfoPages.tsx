@@ -7,12 +7,14 @@ import eventBitmelaAndy from '@/components/event-bitmela-andy.webp';
 import eventEducatorAcademy from '@/components/event-educator-academy.webp';
 import eventBtcThailandTitle from '@/components/event-btc-thailand-title.webp';
 import eventBtcThailandDemo from '@/components/event-btc-thailand-demo.webp';
+import eventMfbSurabaya from '@/components/event-mfb-surabaya.webp';
 import { useI18n } from '@/lib/i18n';
 
 // Web3Forms access key. Messages sent through the contact form are delivered
 // to the inbox this key was created for. The key is meant to be public.
 const WEB3FORMS_ACCESS_KEY = '0344cb22-30fb-4914-a79e-516bddc03e78';
 export const CODE_ORANGE_URL = 'https://codeorange.dev/';
+const MY_FIRST_BITCOIN_URL = 'https://myfirstbitcoin.org/';
 
 const ANDY_LINKS = [
   {
@@ -40,11 +42,12 @@ const DOING_ICONS = [GraduationCap, Mic, Users, BookOpen];
 // Photos for the "Out in the wild" wall, in the same order as `about.events` in the locales.
 const EVENT_PHOTOS = [
   { src: eventBitJakarta, width: 1024, height: 768, link: { text: 'AmityAge', href: 'https://www.amityage.com/' } },
+  { src: eventMfbSurabaya, width: 1024, height: 681, link: { text: 'My First Bitcoin', href: MY_FIRST_BITCOIN_URL } },
   { src: eventBitmelaPanel, width: 1280, height: 961, link: { text: 'Bitmela', href: 'https://thebitmela.com/' } },
   { src: eventBitmelaAndy, width: 768, height: 1024 },
-  { src: eventEducatorAcademy, width: 1024, height: 768, link: { text: 'AmityAge', href: 'https://www.amityage.com/' } },
   { src: eventBtcThailandTitle, width: 768, height: 1024, link: { text: 'Bitcoin Thailand Conference', href: 'https://bitcointhailand.co/' } },
   { src: eventBtcThailandDemo, width: 768, height: 1024 },
+  { src: eventEducatorAcademy, width: 1024, height: 768, link: { text: 'AmityAge', href: 'https://www.amityage.com/' } },
 ];
 
 // Turns the first mention of `link.text` in a caption into a link.
@@ -161,6 +164,7 @@ const DOING_LINKS: Record<string, string> = {
   Bitmela: 'https://thebitmela.com/',
   'Bitcoin Thailand Conference': 'https://bitcointhailand.co/',
   AmityAge: 'https://www.amityage.com/',
+  'My First Bitcoin': MY_FIRST_BITCOIN_URL,
   // Invite that opens the workshop event. Update it when the event changes.
   Discord: 'https://discord.gg/WCPFajB6D?event=1520663887471710248',
 };

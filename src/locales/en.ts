@@ -89,7 +89,7 @@ const en = {
       { title: "Teaching", body: "I run regular self-custody workshops at Code Orange. Join us on Discord." },
       { title: "Speaking", body: "I've spoken on a self-custody panel at Bitmela and presented this site at Bitcoin Thailand Conference." },
       { title: "Meetups", body: "I host Bitcoin meetups in Cebu City. Come say hi!" },
-      { title: "Learning", body: "I trained at AmityAge's Bitcoin Educators Academy, learning to explain Bitcoin simply and answer the tough questions." },
+      { title: "Learning", body: "I trained with My First Bitcoin's Educator Training Program and AmityAge's Bitcoin Educators Academy, learning to explain Bitcoin simply and answer the tough questions." },
     ],
     eventsTitle: 'Out in the wild',
     eventsIntro: 'A few moments from teaching, talking and learning Bitcoin across Asia.',
@@ -98,6 +98,11 @@ const en = {
         caption: "Covering self-custody at AmityAge's Bitcoin Individual Treasury workshop",
         place: 'Jakarta, Indonesia · Jul 2026',
         alt: "Andy presenting on self-custody to a room at AmityAge's Bitcoin Individual Treasury workshop in Jakarta",
+      },
+      {
+        caption: "Graduating from My First Bitcoin's Educator Training Program",
+        place: 'Surabaya, Indonesia · Aug 2026',
+        alt: 'Andy on stage holding a graduation certificate at the Bitcoin Indonesia x My First Bitcoin Unconference in Surabaya',
       },
       {
         caption: 'Self-custody panel at Bitmela: the risks, the rewards, the best tools',
@@ -110,11 +115,6 @@ const en = {
         alt: 'Andy speaking into a microphone during the Bitmela self-custody panel',
       },
       {
-        caption: "Learning how to teach Bitcoin at AmityAge's Bitcoin Educators Academy",
-        place: 'Chiang Mai, Thailand · Nov 2026',
-        alt: "Andy and the Bitcoin Educators Academy class holding up their certificates in Chiang Mai",
-      },
-      {
         caption: 'Presenting this site at Bitcoin Thailand Conference',
         place: 'Bangkok, Thailand · Nov 2026',
         alt: 'Andy on stage beside the Self Custody Academy title slide at Bitcoin Thailand Conference in Bangkok',
@@ -123,6 +123,11 @@ const en = {
         caption: 'Walking the room through the lessons, live',
         place: 'Bangkok, Thailand · Nov 2026',
         alt: 'Andy at a laptop on stage with the Self Custody Academy roadmap projected behind him',
+      },
+      {
+        caption: "Learning how to teach Bitcoin at AmityAge's Bitcoin Educators Academy",
+        place: 'Chiang Mai, Thailand · Nov 2026',
+        alt: "Andy and the Bitcoin Educators Academy class holding up their certificates in Chiang Mai",
       },
     ],
     eventsEnlarge: 'View larger',
