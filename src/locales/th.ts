@@ -84,7 +84,7 @@ const th: Dictionary = {
       { title: "สอน", body: "ผมจัดเวิร์กช็อปเรื่องการเก็บรักษา Bitcoin ด้วยตัวเองที่ Code Orange เป็นประจำ มาร่วมกับเราได้ที่ Discord" },
       { title: "เป็นวิทยากร", body: "ผมเคยร่วมเวทีเสวนาเรื่องการเก็บรักษาด้วยตัวเองที่งาน Bitmela และได้นำเสนอเว็บนี้ที่งาน Bitcoin Thailand Conference" },
       { title: "มีตอัป", body: "ผมจัดมีตอัป Bitcoin ที่เมืองเซบู แวะมาทักทายกันได้!" },
-      { title: "เรียนรู้", body: "ผมผ่านการอบรมที่ Bitcoin Educators Academy ของ AmityAge ฝึกอธิบาย Bitcoin ให้เข้าใจง่ายและตอบคำถามยากๆ" },
+      { title: "เรียนรู้", body: "ผมผ่านการอบรม Educator Training Program ของ My First Bitcoin และ Bitcoin Educators Academy ของ AmityAge ฝึกอธิบาย Bitcoin ให้เข้าใจง่ายและตอบคำถามยากๆ" },
     ],
     eventsTitle: 'ภาพจากงานจริง',
     eventsIntro: 'บางช่วงเวลาจากการสอน พูดคุย และเรียนรู้เรื่อง Bitcoin ทั่วเอเชีย',
@@ -93,6 +93,11 @@ const th: Dictionary = {
         caption: 'บรรยายหัวข้อ self-custody ในเวิร์กช็อป Bitcoin Individual Treasury ของ AmityAge',
         place: 'จาการ์ตา อินโดนีเซีย · ก.ค. 2026',
         alt: 'แอนดี้กำลังบรรยายเรื่อง self-custody ในเวิร์กช็อป Bitcoin Individual Treasury ของ AmityAge ในจาการ์ตา',
+      },
+      {
+        caption: 'จบหลักสูตร Educator Training Program ของ My First Bitcoin',
+        place: 'สุราบายา อินโดนีเซีย · ส.ค. 2026',
+        alt: 'แอนดี้บนเวทีถือใบประกาศนียบัตรจบหลักสูตร ที่งาน Unconference ของ Bitcoin Indonesia x My First Bitcoin ในสุราบายา',
       },
       {
         caption: 'ร่วมเสวนา self-custody ที่ Bitmela: ความเสี่ยง ผลตอบแทน และเครื่องมือที่ดีที่สุด',
@@ -105,11 +110,6 @@ const th: Dictionary = {
         alt: 'แอนดี้พูดผ่านไมโครโฟนระหว่างการเสวนา self-custody ที่งาน Bitmela',
       },
       {
-        caption: 'เรียนวิธีสอน Bitcoin ที่ Bitcoin Educators Academy ของ AmityAge',
-        place: 'เชียงใหม่ ไทย · พ.ย. 2026',
-        alt: 'แอนดี้และเพื่อนร่วมรุ่น Bitcoin Educators Academy ถือใบประกาศนียบัตรที่เชียงใหม่',
-      },
-      {
         caption: 'นำเสนอเว็บนี้ที่งาน Bitcoin Thailand Conference',
         place: 'กรุงเทพฯ ไทย · พ.ย. 2026',
         alt: 'แอนดี้บนเวทีข้างสไลด์เปิดของ Self Custody Academy ที่งาน Bitcoin Thailand Conference ในกรุงเทพฯ',
@@ -118,6 +118,11 @@ const th: Dictionary = {
         caption: 'พาทุกคนดูบทเรียนแบบสดๆ',
         place: 'กรุงเทพฯ ไทย · พ.ย. 2026',
         alt: 'แอนดี้นั่งที่แล็ปท็อปบนเวที โดยมีแผนที่บทเรียนของ Self Custody Academy ฉายอยู่ด้านหลัง',
+      },
+      {
+        caption: 'เรียนวิธีสอน Bitcoin ที่ Bitcoin Educators Academy ของ AmityAge',
+        place: 'เชียงใหม่ ไทย · พ.ย. 2026',
+        alt: 'แอนดี้และเพื่อนร่วมรุ่น Bitcoin Educators Academy ถือใบประกาศนียบัตรที่เชียงใหม่',
       },
     ],
     eventsEnlarge: 'ดูภาพใหญ่',
