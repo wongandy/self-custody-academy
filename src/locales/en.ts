@@ -86,8 +86,8 @@ const en = {
     quote: "Bitcoin is freedom. Holding your own keys is how you keep it.",
     doingTitle: "What I'm up to",
     doing: [
-      { title: "Teaching", body: "I run regular workshops at Code Orange." },
-      { title: "Speaking", body: "I spoke on a self-custody panel at Bitmela, and I'm presenting this project at Bitcoin Thailand Conference." },
+      { title: "Teaching", body: "I run regular self-custody workshops at Code Orange. Join us on Discord." },
+      { title: "Speaking", body: "I've spoken on a self-custody panel at Bitmela and presented this site at Bitcoin Thailand Conference." },
       { title: "Meetups", body: "I host Bitcoin meetups in Cebu City. Come say hi!" },
       { title: "Learning", body: "I trained at AmityAge's Bitcoin Educators Academy, learning to explain Bitcoin simply and answer the tough questions." },
     ],
@@ -113,6 +113,16 @@ const en = {
         caption: "Learning how to teach Bitcoin at AmityAge's Bitcoin Educators Academy",
         place: 'Chiang Mai, Thailand · Nov 2026',
         alt: "Andy and the Bitcoin Educators Academy class holding up their certificates in Chiang Mai",
+      },
+      {
+        caption: 'Presenting this site at Bitcoin Thailand Conference',
+        place: 'Bangkok, Thailand · Nov 2026',
+        alt: 'Andy on stage beside the Self Custody Academy title slide at Bitcoin Thailand Conference in Bangkok',
+      },
+      {
+        caption: 'Walking the room through the lessons, live',
+        place: 'Bangkok, Thailand · Nov 2026',
+        alt: 'Andy at a laptop on stage with the Self Custody Academy roadmap projected behind him',
       },
     ],
     eventsEnlarge: 'View larger',
