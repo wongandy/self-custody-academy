@@ -105,6 +105,24 @@ describe('pages with their own URL', () => {
     expect(screen.getByRole('button', { name: en.header.backRoadmap })).toBeInTheDocument();
   });
 
+  it('opens the hidden Lesson 7 only at its test URL, and keeps the playground at /test', () => {
+    window.history.replaceState(null, '', '/lessons/store-recovery-phrase-test');
+    const { unmount } = renderApp();
+    expect(window.location.pathname).toBe('/lessons/store-recovery-phrase-test');
+    expect(document.title).toContain(en.lesson7.title);
+    unmount();
+
+    window.history.replaceState(null, '', '/lessons/store-recovery-phrase');
+    const { unmount: unmountReleased } = renderApp();
+    expect(window.location.pathname).toBe('/');
+    unmountReleased();
+
+    window.history.replaceState(null, '', '/test');
+    renderApp();
+    expect(window.location.pathname).toBe('/test');
+    expect(document.title).toContain('Device playground');
+  });
+
   it('sends an unknown lesson URL home', () => {
     window.history.replaceState(null, '', '/lessons/nope');
     renderApp();

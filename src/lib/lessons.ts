@@ -8,6 +8,13 @@
 //   5. add a Supabase migration widening the `completed_lessons` check, which currently
 //      allows only 1–6 (see 20261110000000_add_completed_lessons.sql). Without it, saving
 //      progress for the new lesson to an account fails.
+//
+// Lesson 7 ("Store your recovery phrase", BackupScenario) is built but HIDDEN: it is not
+// listed here, so it isn't on the roadmap and saves no progress. It opens only at
+// /lessons/store-recovery-phrase-test. To release it: add
+// { number: 7, slug: 'store-recovery-phrase' } here, move `lesson7.title`/`description`
+// into `roadmap.titles`/`descriptions` in every locale, render it as 'scenario-7' in
+// App.tsx, add it to the sitemap, and apply 20261203000000_allow_lesson_7.sql.
 export type Lesson = {
   number: number;
   slug: string;

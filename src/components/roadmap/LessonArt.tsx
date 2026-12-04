@@ -1,4 +1,4 @@
-// Flat illustrations for the six roadmap lesson cards.
+// Flat illustrations for the roadmap lesson cards.
 // Colors come from CSS variables set on the card, so each card state and theme can recolor them:
 //   --art-fill   device bodies and solid shapes
 //   --art-stroke outlines and line work
@@ -166,7 +166,27 @@ function SendArt() {
   );
 }
 
-const ART = [SetUpArt, ConnectArt, ReceiveArt, RecoverArt, WithdrawArt, SendArt];
+/** Placeholder until a painted lesson-7.webp exists: a stamped steel backup plate and a shield. */
+function StoreArt() {
+  const rows = [0, 1, 2, 3];
+  return (
+    <>
+      <rect x={34} y={18} width={52} height={66} rx={7} fill={S.paper} stroke={S.stroke} strokeWidth={2.5} />
+      <circle cx={42} cy={26} r={2.2} fill={S.stroke} />
+      <circle cx={78} cy={26} r={2.2} fill={S.stroke} />
+      {rows.map((r) => (
+        <g key={r}>
+          <path d={`M42 ${38 + r * 11}h14`} {...line} strokeWidth={3} strokeDasharray="3 2.5" strokeLinecap="butt" />
+          <path d={`M64 ${38 + r * 11}h14`} {...line} strokeWidth={3} strokeDasharray="3 2.5" strokeLinecap="butt" />
+        </g>
+      ))}
+      <path d="M116 26l20 7v15c0 13-9 21-20 26-11-5-20-13-20-26V33z" fill={S.fill} stroke={S.stroke} strokeWidth={2.5} strokeLinejoin="round" />
+      <path d="M107 50l6 6 12-13" {...accentLine} strokeWidth={3} />
+    </>
+  );
+}
+
+const ART = [SetUpArt, ConnectArt, ReceiveArt, RecoverArt, WithdrawArt, SendArt, StoreArt];
 
 // Painted illustrations replace the SVG for these lessons. Each is a square image with the
 // art on a cream circle; CSS crops it to that circle so it sits on the card's themed panel.
