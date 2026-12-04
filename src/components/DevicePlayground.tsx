@@ -1,5 +1,5 @@
 /**
- * TEMPORARY — Lesson 7 "Device playground".
+ * TEMPORARY — "Device playground" (at /test).
  *
  * A review sandbox, not a real lesson: the phone (exchange app), the wallet
  * software (laptop) and the hardware wallet all on one screen, every tab and
@@ -11,7 +11,7 @@
  * anywhere in the app: open it by going to /test.
  *
  * To remove: delete this file, the `.playground-*` block at the end of
- * index.css and the 'scenario-7' screen + '/test' path in App.tsx (plus the
+ * index.css and the 'playground' screen + '/test' path in App.tsx (plus the
  * `export`s added to PhoneClock).
  */
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';

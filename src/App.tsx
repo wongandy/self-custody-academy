@@ -9,7 +9,8 @@ import ConnectScenario from '@/components/ConnectScenario';
 import SendScenario from '@/components/SendScenario';
 import ReceiveScenario from '@/components/ReceiveScenario';
 import RecoverScenario from '@/components/RecoverScenario';
-import DevicePlayground from '@/components/DevicePlayground'; // TEMPORARY: Lesson 7 playground
+import BackupScenario from '@/components/BackupScenario';
+import DevicePlayground from '@/components/DevicePlayground'; // TEMPORARY: device playground at /test
 import AuthScreen from '@/components/AuthScreen';
 import LocaleSwitcher from '@/components/LocaleSwitcher';
 import AccountMenu from '@/components/AccountMenu';
@@ -38,9 +39,9 @@ function CustodyIllustration() {
   );
 }
 
-type Screen = 'home' | 'andy-intro' | 'path-selector' | 'roadmap' | 'scenario-1' | 'scenario-2' | 'scenario-3' | 'scenario-4' | 'scenario-5' | 'scenario-6' | 'scenario-7' | 'auth' | 'about' | 'contact' | 'donate';
+type Screen = 'home' | 'andy-intro' | 'path-selector' | 'roadmap' | 'scenario-1' | 'scenario-2' | 'scenario-3' | 'scenario-4' | 'scenario-5' | 'scenario-6' | 'store-recovery-phrase-test' | 'playground' | 'auth' | 'about' | 'contact' | 'donate';
 
-const SCENARIO_SCREENS: Screen[] = ['scenario-1', 'scenario-2', 'scenario-3', 'scenario-4', 'scenario-5', 'scenario-6', 'scenario-7'];
+const SCENARIO_SCREENS: Screen[] = ['scenario-1', 'scenario-2', 'scenario-3', 'scenario-4', 'scenario-5', 'scenario-6'];
 
 // Pages that have their own URL. Every other screen lives at "/".
 const SCREEN_PATHS: Partial<Record<Screen, string>> = {
@@ -51,8 +52,10 @@ const SCREEN_PATHS: Partial<Record<Screen, string>> = {
   about: '/about',
   contact: '/contact',
   donate: '/tip-jar',
-  // TEMPORARY: Lesson 7 device playground, reachable only by typing the URL
-  'scenario-7': '/test',
+  // Hidden Lesson 7 (not on the roadmap yet): reachable only by typing the URL
+  'store-recovery-phrase-test': '/lessons/store-recovery-phrase-test',
+  // TEMPORARY: device playground, reachable only by typing the URL
+  playground: '/test',
 };
 
 // Old URLs that still open their page (the address bar then shows the new one).
@@ -63,7 +66,7 @@ const PATH_ALIASES: Record<string, Screen> = {
 
 /** Real lessons (not the temporary playground): leaving one asks first and progress is loaded. */
 function isLessonScreen(screen: Screen): boolean {
-  return screen !== 'scenario-7' && SCENARIO_SCREENS.includes(screen);
+  return SCENARIO_SCREENS.includes(screen);
 }
 
 function screenFromPath(pathname: string): Screen | null {
@@ -89,8 +92,10 @@ function pageMeta(screen: Screen, t: Dictionary): PageMeta {
       return { path, title: t.home.footerContact, description: t.contact.intro };
     case 'donate':
       return { path, title: t.home.footerDonate, description: t.donate.lead };
-    case 'scenario-7':
+    case 'playground':
       return { path, title: 'Device playground', noindex: true };
+    case 'store-recovery-phrase-test':
+      return { path, title: `${fmt(t.roadmap.lessonLabel, { n: 7 })}: ${t.lesson7.title}`, noindex: true };
     default:
       if (isLessonScreen(screen)) {
         return {
@@ -366,7 +371,10 @@ function App() {
     setScreen('home');
   }, [signOut]);
 
-  const isInScenario = SCENARIO_SCREENS.includes(screen);
+  // The hidden Lesson 7 isn't on the roadmap and saves no progress, but looks like a lesson.
+  const isHiddenLesson = screen === 'store-recovery-phrase-test';
+  // The playground gets the lesson header and leave dialog too, though it isn't a lesson.
+  const isInScenario = isLessonScreen(screen) || isHiddenLesson || screen === 'playground';
 
   // Lessons don't save mid-way, so leaving one from the menu asks first, like the back arrow.
   const openFromAccountMenu = (target: Screen) => {
@@ -380,6 +388,11 @@ function App() {
   };
   // Lesson shown beside the back button (not on the temporary playground).
   const headerLesson = isLessonScreen(screen) ? SCENARIO_SCREENS.indexOf(screen) + 1 : null;
+  const headerLabel = headerLesson !== null
+    ? { n: headerLesson, title: t.roadmap.titles[headerLesson - 1] }
+    : isHiddenLesson
+      ? { n: 7, title: t.lesson7.title }
+      : null;
   const showFooter = screen === 'home' || (screen === 'roadmap' && !showFinale) || screen === 'about' || screen === 'contact' || screen === 'donate';
 
   return (
@@ -401,10 +414,10 @@ function App() {
             >
               <ArrowLeft size={20} strokeWidth={2.4} />
             </button>
-            {headerLesson !== null && (
+            {headerLabel !== null && (
               <div className="header-lesson-label">
-                <span className="header-lesson-eyebrow">{fmt(t.roadmap.lessonLabel, { n: headerLesson })}</span>
-                <span className="header-lesson-title">{t.roadmap.titles[headerLesson - 1]}</span>
+                <span className="header-lesson-eyebrow">{fmt(t.roadmap.lessonLabel, { n: headerLabel.n })}</span>
+                <span className="header-lesson-title">{headerLabel.title}</span>
               </div>
             )}
           </div>
@@ -425,9 +438,9 @@ function App() {
         )}
 
         <div className="header-actions">
-          {/* TEMPORARY: Lesson 7 playground puts its dev controls here */}
-          {screen === 'scenario-7' && <div id="playground-header-slot" className="playground-header-slot" />}
-          {headerLesson !== null && (
+          {/* TEMPORARY: the device playground puts its dev controls here */}
+          {screen === 'playground' &&<div id="playground-header-slot" className="playground-header-slot" />}
+          {headerLabel !== null && (
             <button
               className="theme-toggle header-replay"
               type="button"
@@ -619,8 +632,16 @@ function App() {
         />
       )}
 
-      {/* TEMPORARY: Lesson 7 device playground (not saved as progress) */}
-      {screen === 'scenario-7' && <DevicePlayground />}
+      {/* Hidden Lesson 7: finishing it saves nothing and just returns to the roadmap. */}
+      {screen === 'store-recovery-phrase-test' && (
+        <BackupScenario
+          key={lessonRun}
+          onComplete={goToRoadmap}
+        />
+      )}
+
+      {/* TEMPORARY: device playground (not saved as progress) */}
+      {screen === 'playground' && <DevicePlayground />}
 
       {screen === 'auth' && (
         <AuthScreen

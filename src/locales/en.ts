@@ -561,6 +561,129 @@ const en = {
       },
     ],
   },
+
+  // Lesson 7 — Store your recovery phrase safely (no device: Andy walks through scenes).
+  // Hidden for now (see src/lib/lessons.ts): its title and description live here instead
+  // of in `roadmap.titles` / `roadmap.descriptions` until it joins the roadmap.
+  lesson7: {
+    title: 'Store your recovery phrase',
+    description: 'Keep your 12 words safe from fire, flood and prying eyes.',
+    intro: [
+      'When you set up your hardware wallet, you wrote your 12 words on paper. This lesson is about what happens to that paper next.',
+      "Let's start with a scare.",
+    ],
+    opener: {
+      ask: "Your hardware wallet just fell in the sink, and it's dead. What do you still have?",
+      options: {
+        gone: 'Nothing. My bitcoin is gone',
+        phrase: 'My recovery phrase',
+      },
+      wrong: "Good news: it isn't gone. Your bitcoin was never on the device. It's on the blockchain. Try again.",
+      right: "Exactly. Buy a new device, type in your 12 words, and everything's back, just like when you recovered your wallet.",
+      after: "So the device is replaceable. The paper isn't. Those 12 words are your wallet, and they deserve better than a kitchen drawer.",
+      deviceAria: 'A broken hardware wallet in a puddle, next to a recovery phrase written on paper',
+      choicesAria: 'What do you still have?',
+    },
+    sort: {
+      intro: 'Your phrase can go wrong in two ways. Loss: it gets destroyed or you can\'t find it. Theft: someone else reads it. Sort each one.',
+      loss: 'Loss',
+      theft: 'Theft',
+      progress: '{current} of {total}',
+      binsAria: 'Sorted dangers',
+      cards: [
+        { text: 'A kitchen fire', why: "Loss. The paper's gone, and so is your only way back in." },
+        { text: 'A guest spots it on the fridge', why: 'Theft. A quick glance, or a quick photo, is all it takes.' },
+        { text: 'The cleaner throws it out', why: 'Loss. A scrap of paper with words on it looks a lot like rubbish.' },
+        { text: 'A photo of it syncs to the cloud', why: "Theft. Now it's on someone else's server, one hacked password away." },
+        { text: 'The ink fades after 10 years', why: 'Loss. Cheap ink and paper don\'t last as long as your savings should.' },
+        { text: "You move house and can't find it", why: "Loss. A backup you can't find is no backup at all." },
+      ],
+      wrong: 'Not quite. Ask yourself: is it destroyed, or could someone read it?',
+      done: 'Here\'s the trap: hiding it from thieves can make it easier to lose, and the other way round. A good spot handles both.',
+    },
+    spots: {
+      intro: "Here's a typical home. Tap a few places you might keep your phrase, and I'll tell you what I think.",
+      roomAria: 'A room with a desk, a fridge, a bookshelf, a safe and a window',
+      names: {
+        drawer: 'Desk drawer',
+        fridge: 'Fridge door',
+        book: 'Inside a book',
+        safe: 'Fireproof safe',
+        relative: "A relative's home",
+      },
+      verdicts: {
+        risky: 'Risky',
+        okay: 'Okay',
+        good: 'Good',
+      },
+      reactions: {
+        drawer: 'Right next to your hardware wallet? One burglar walks away with both. Keep them apart.',
+        fridge: 'Everyone who visits will see it. Never leave it on display.',
+        book: "Guests won't find it, so that's fine against theft. But books burn, and they get given away in a clear-out.",
+        safe: 'Good choice. Out of sight, and protected from fire and water. Bolt it down if you can.',
+        relative: 'Good for a second copy, with someone you trust. If your home burns down, this one survives.',
+      },
+      done: "There's no perfect spot. Keep it away from the device, out of sight, and safe from fire and water.",
+    },
+    metal: {
+      intro: "Even in a good spot, paper is fragile. Let's see how it holds up next to a metal backup.",
+      fire: 'A house fire can pass 600°C. Paper burns at around 230°C. A steel plate comes out with a little soot.',
+      flood: 'Now a flood. The ink runs and the paper falls apart. The metal just needs a wipe.',
+      stampIntro: 'Handy trick: every word on the list is unique by its first 4 letters, so metal backups only need those. Stamp these practice words. Never type your real phrase into anything.',
+      stampWrong: 'Just the first 4 letters of "{word}".',
+      stampDone: "Stamped. A real plate works the same way, letter by letter, and it'll outlast you.",
+      paperLabel: 'Paper',
+      plateLabel: 'Steel',
+      stampLabel: 'First 4 letters',
+      stampAria: 'First 4 letters of {word}',
+    },
+    copies: {
+      lines: [
+        "Last thing: one copy or two? One copy is easier to keep secret, but if it's lost, so is your bitcoin.",
+        "Two copies in two different places survive a fire or a flood. But it's twice the chance someone finds one.",
+        'For most people, two copies in two trusted places is the better trade. Worried about someone finding one? Passphrases fix that. You\'ll learn them in Going Deeper.',
+      ],
+      one: {
+        title: 'One copy',
+        plus: 'Only one place to find it',
+        minus: "Lose it and it's over",
+      },
+      two: {
+        title: 'Two copies, two places',
+        plus: 'Survives losing one',
+        minus: 'Two places to find one',
+      },
+    },
+    knowledgePrompts: ['Before you go, three quick questions.', 'Next one.', 'Last one.'],
+    questions: [
+      {
+        question: 'Is a password manager a safe place for your phrase?',
+        options: {
+          no: "No. It's online, and anything online can be hacked",
+          yes: "Yes. It's encrypted",
+          strong: 'Yes, with a strong master password',
+        },
+        correctLine: 'Right. Your 12 words should never touch anything connected to the internet.',
+      },
+      {
+        question: 'Where is the worst place to keep your backup?',
+        options: {
+          device: 'Right next to your hardware wallet',
+          safe: 'In a fireproof safe',
+          relative: "At a trusted relative's home",
+        },
+        correctLine: 'Right. Whoever finds both has everything they need.',
+      },
+      {
+        question: 'Should you split your 12 words between two places?',
+        options: {
+          no: 'No. Keep every copy complete',
+          yes: 'Yes. Then nobody finds all 12',
+        },
+        correctLine: "Right. Half a phrase is far easier to guess than you'd think, and lose either half and you're locked out yourself.",
+      },
+    ],
+  },
 } as const;
 
 type Widen<T> = T extends string ? string : { readonly [K in keyof T]: Widen<T[K]> };

@@ -3566,6 +3566,23 @@ html.theme-light {
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
+/* Lessons without a painted image yet fall back to their flat SVG, drawn in ink on the cream disc. */
+.map-node-circle {
+  --art-fill: #e9dcc4;
+  --art-stroke: #2b2118;
+  --art-paper: #fffaf0;
+  --art-accent: #f7931a;
+}
+
+.map-node-circle .roadmap-card-svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 80%;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
 /* The picture is clipped to the circle; the check badge sits outside that clip, on the rim. */
 .map-node-circle .roadmap-card-img {
   height: 100%;
@@ -11886,7 +11903,7 @@ html.theme-light {
   }
 }
 
-/* ── TEMPORARY: Lesson 7 device playground ──
+/* ── TEMPORARY: device playground (/test) ──
    All three devices on one screen (wrapping on narrower laptops); phones show
    one at a time via the device switcher. Remove with DevicePlayground.tsx. */
 
@@ -12456,5 +12473,868 @@ html.theme-light {
 
   .wd-scanner-frame {
     transition: none;
+  }
+}
+
+/* ── Lesson 7 — Store your recovery phrase (backup) ──
+   No device: each beat shows a scene card above Andy. Illustrations sit on a cream
+   canvas (like the roadmap art) in both themes; the card around them follows the theme.
+   Motion follows the rest of the site: short pops with a little overshoot, fades, slides. */
+
+.backup-stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.backup-stage-inner {
+  width: min(480px, 100%);
+  animation: recover-device-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* The room picture has fine detail: give it more width than the other scenes. */
+.backup-stage-inner:has(.bk-room) {
+  width: min(680px, 100%);
+}
+
+.bk-card {
+  --bk-ink: #2b2118;
+  --bk-fill: #e9dcc4;
+  --bk-paper: #fffaf0;
+  --bk-accent: #f7931a;
+  --bk-ash: #5b5249;
+  --bk-wall: #fbf5ea;
+  --bk-floor: #ead9bd;
+  --bk-wood: #d6a86c;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+
+.bk-canvas {
+  position: relative;
+  border-radius: 14px;
+  background: #fbf5ea;
+  overflow: hidden;
+}
+
+.bk-canvas > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bk-check {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #fff;
+  border-radius: 50%;
+  background: #2e9d4a;
+  box-shadow: 0 0 0 4px rgba(46, 157, 74, 0.2);
+  animation: celebration-checkmark-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Opener: the dead device and the paper that still saves you */
+
+.bk-opener-canvas > svg {
+  padding: 6px 0;
+}
+
+.bk-opener-paper {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bk-opener-paper.is-saved {
+  animation: bk-paper-lift 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes bk-paper-lift {
+  0% { transform: scale(1); }
+  60% { transform: scale(1.1) rotate(-3deg); }
+  100% { transform: scale(1.05) rotate(-2deg); }
+}
+
+.bk-opener-check {
+  position: absolute;
+  top: 10%;
+  right: 6%;
+}
+
+.bk-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.bk-choice,
+.bk-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-strong);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.bk-choice:hover:not(:disabled),
+.bk-sort-btn:hover {
+  border-color: rgba(241, 189, 105, 0.55);
+}
+
+.bk-choice:active:not(:disabled),
+.bk-sort-btn:active {
+  transform: scale(0.97);
+}
+
+.bk-choice:focus-visible,
+.bk-sort-btn:focus-visible,
+.bk-spot:focus-visible,
+.bk-stamp-input:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+.bk-choice:disabled {
+  cursor: default;
+}
+
+.bk-choice.wrong {
+  border-color: rgba(236, 106, 94, 0.6);
+  background: rgba(236, 106, 94, 0.1);
+  animation: hw-shake 300ms ease;
+}
+
+.bk-choice.correct {
+  border-color: rgba(167, 232, 67, 0.55);
+  background: rgba(167, 232, 67, 0.12);
+  animation: bk-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-light .bk-choice.correct {
+  border-color: rgba(46, 125, 50, 0.5);
+  background: rgba(46, 125, 50, 0.08);
+}
+
+@keyframes bk-pop {
+  0% { transform: scale(0.94); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+/* Sort the dangers */
+
+.bk-bins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.bk-bin {
+  min-height: 92px;
+  padding: 10px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: var(--panel-strong);
+}
+
+.bk-bin-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-family: 'DM Mono', 'Noto Sans Thai', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.bk-bin-loss .bk-bin-head { color: var(--gold-light); }
+.bk-bin-theft .bk-bin-head { color: #ec6a5e; }
+.theme-light .bk-bin-theft .bk-bin-head { color: var(--danger); }
+
+.bk-bin-items {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bk-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px 8px;
+  color: var(--text);
+  font-size: 11.5px;
+  line-height: 1.35;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  animation: bk-chip-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.bk-chip svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+@keyframes bk-chip-in {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.6); }
+  62% { opacity: 1; transform: translateY(2px) scale(1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.bk-sort-current {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: bk-card-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.bk-sort-current.is-wrong {
+  animation: hw-shake 300ms ease;
+}
+
+@keyframes bk-card-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.9); }
+  62% { opacity: 1; transform: translateY(-2px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.bk-sort-progress {
+  align-self: center;
+  color: var(--faint);
+  font-family: 'DM Mono', 'Noto Sans Thai', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.bk-sort-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 16px;
+  color: #2b2118;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 14px;
+  background: #fbf5ea;
+  box-shadow: inset 0 0 0 1px rgba(60, 40, 20, 0.12);
+}
+
+.bk-sort-card svg {
+  flex-shrink: 0;
+  color: #d9761a;
+}
+
+.bk-sort-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.bk-sort-done {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+/* Pick a hiding spot */
+
+.bk-room-canvas {
+  overflow: visible;
+}
+
+.bk-room-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  user-select: none;
+}
+
+.bk-spot {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -11px);
+  cursor: pointer;
+}
+
+.bk-spot.is-above {
+  flex-direction: column-reverse;
+  transform: translate(-50%, calc(-100% + 11px));
+}
+
+.bk-spot-dot {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--bk-accent, #f7931a);
+  box-shadow: 0 2px 8px rgba(43, 33, 24, 0.3);
+  transition: transform 180ms ease;
+}
+
+.bk-spot:not(.is-seen) .bk-spot-dot::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border: 2px solid rgba(247, 147, 26, 0.7);
+  border-radius: 50%;
+  animation: bk-spot-pulse 1.6s ease-out infinite;
+}
+
+@keyframes bk-spot-pulse {
+  0% { opacity: 0.9; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+.bk-spot:hover .bk-spot-dot {
+  transform: scale(1.15);
+}
+
+.bk-spot.is-risky .bk-spot-dot { background: #e0533f; }
+.bk-spot.is-okay .bk-spot-dot { background: #e5a93b; }
+.bk-spot.is-good .bk-spot-dot { background: #2e9d4a; }
+
+.bk-spot.is-current .bk-spot-dot {
+  animation: bk-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bk-spot-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  color: #2b2118;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.94);
+  box-shadow: 0 1px 4px rgba(43, 33, 24, 0.18);
+}
+
+.bk-spot.is-current .bk-spot-label {
+  box-shadow: 0 0 0 2px #f7931a, 0 1px 4px rgba(43, 33, 24, 0.18);
+}
+
+.bk-spot-verdict {
+  padding: 1px 6px;
+  color: #fff;
+  font-size: 9.5px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  animation: bk-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bk-spot.is-risky .bk-spot-verdict { background: #d4442f; }
+.bk-spot.is-okay .bk-spot-verdict { background: #c98a12; }
+.bk-spot.is-good .bk-spot-verdict { background: #2e8b45; }
+
+/* Paper vs steel: fire, then flood */
+
+.bk-duel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.bk-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.bk-item figcaption {
+  color: var(--muted);
+  font-family: 'DM Mono', 'Noto Sans Thai', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.bk-item-art {
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+
+.bk-item-art > svg.bk-paper-svg,
+.bk-item-art > svg.bk-plate-svg {
+  width: 62%;
+  height: auto;
+  animation: bk-card-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.bk-paper-sheet,
+.bk-ink,
+.bk-plate-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.bk-ash {
+  opacity: 0;
+}
+
+.bk-plate-shine {
+  opacity: 0;
+}
+
+.bk-flames {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  width: 92%;
+  height: 46%;
+  animation: bk-flames-life 2400ms ease both;
+}
+
+.bk-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: bk-flicker 360ms ease-in-out infinite alternate;
+}
+
+.bk-flame-b { animation-delay: -120ms; animation-duration: 300ms; }
+.bk-flame-c { animation-delay: -240ms; animation-duration: 420ms; }
+
+@keyframes bk-flames-life {
+  0% { opacity: 0; transform: translateY(20%); }
+  14% { opacity: 1; transform: translateY(0); }
+  78% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(12%); }
+}
+
+@keyframes bk-flicker {
+  from { transform: scale(0.92, 0.94) skewX(-3deg); }
+  to { transform: scale(1.06, 1.08) skewX(3deg); }
+}
+
+/* Fire: the paper chars, curls and is gone; the plate only picks up soot. */
+.is-fire .bk-paper-sheet {
+  animation: bk-burn 1500ms 450ms ease-in both;
+}
+
+.is-fire .bk-ash {
+  animation: bk-fade-in 500ms 1700ms ease both;
+}
+
+.is-fire .bk-plate-body {
+  animation: bk-soot 1200ms 500ms ease both;
+}
+
+.is-fire .bk-survived {
+  animation-delay: 2000ms;
+}
+
+@keyframes bk-burn {
+  0% { opacity: 1; filter: none; transform: none; }
+  35% { opacity: 1; filter: sepia(1) saturate(1.6) brightness(0.8); transform: rotate(-2deg); }
+  70% { opacity: 0.8; filter: sepia(1) brightness(0.35); transform: rotate(-6deg) scale(0.86, 0.7) skewX(8deg); }
+  100% { opacity: 0; filter: brightness(0.2); transform: rotate(-8deg) scale(0.6, 0.25) skewX(12deg); }
+}
+
+@keyframes bk-soot {
+  from { filter: none; }
+  to { filter: brightness(0.78) sepia(0.25); }
+}
+
+@keyframes bk-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Flood: water rises, the ink runs and the paper sags; the plate gets a wipe (shine). */
+.bk-water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  border-radius: 40% 46% 0 0 / 10px 12px 0 0;
+  background: linear-gradient(180deg, rgba(110, 170, 215, 0.62), rgba(70, 130, 185, 0.72));
+  animation: bk-water 2200ms cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+
+@keyframes bk-water {
+  0% { height: 0; }
+  30% { height: 78%; }
+  66% { height: 78%; }
+  100% { height: 0; }
+}
+
+.is-flood .bk-ink {
+  animation: bk-ink-run 1100ms 600ms ease both;
+}
+
+.is-flood .bk-paper-sheet {
+  animation: bk-soggy 1200ms 600ms ease both;
+}
+
+.is-flood .bk-plate-shine {
+  animation: bk-shine 700ms 1700ms ease both;
+}
+
+.is-flood .bk-survived {
+  animation-delay: 1900ms;
+}
+
+@keyframes bk-ink-run {
+  from { filter: none; opacity: 1; }
+  to { filter: blur(2.2px); opacity: 0.45; }
+}
+
+@keyframes bk-soggy {
+  from { transform: none; opacity: 1; }
+  to { transform: scale(0.94, 0.8) skewX(-7deg); opacity: 0.6; }
+}
+
+@keyframes bk-shine {
+  0% { opacity: 0; transform: skewX(-18deg) translateX(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: skewX(-18deg) translateX(150px); }
+}
+
+.bk-survived {
+  position: absolute;
+  top: 8%;
+  right: 8%;
+}
+
+/* Stamp the first 4 letters */
+
+.bk-plate-big {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px;
+  border: 2.5px solid #2b2118;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #eceff1 0%, #bcc3c9 48%, #939ca3 100%);
+}
+
+.bk-plate-row {
+  display: grid;
+  grid-template-columns: 22px auto 1fr;
+  align-items: center;
+  gap: 12px;
+  opacity: 0.55;
+  transition: opacity 200ms ease;
+}
+
+.bk-plate-row.is-current,
+.bk-plate-row.is-stamped {
+  opacity: 1;
+}
+
+.bk-plate-num {
+  color: #3d454b;
+  font-family: 'DM Mono', 'Noto Sans Thai', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.bk-plate-slots {
+  display: flex;
+  gap: 5px;
+}
+
+.bk-plate-slot {
+  width: 28px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #2a3035;
+  font-family: 'DM Mono', monospace;
+  font-size: 17px;
+  font-weight: 500;
+  border-radius: 5px;
+  background: rgba(70, 80, 88, 0.12);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.bk-plate-row.is-current .bk-plate-slot:not(.is-filled) {
+  box-shadow: inset 0 0 0 1.5px rgba(247, 147, 26, 0.7);
+}
+
+.bk-plate-slot.is-filled {
+  animation: bk-stamp-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes bk-stamp-in {
+  0% { transform: scale(1.5); opacity: 0; }
+  60% { transform: scale(0.92); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.bk-plate-word {
+  color: #3d454b;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+}
+
+.bk-plate-word-head {
+  color: #1f1a14;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #f7931a;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.bk-stamp-check {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+}
+
+.bk-stamp-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bk-stamp-field.is-wrong {
+  animation: hw-shake 300ms ease;
+}
+
+.bk-stamp-label {
+  flex: none;
+  color: var(--muted);
+  font-family: 'DM Mono', 'Noto Sans Thai', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bk-stamp-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 18px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-strong);
+}
+
+/* One copy or two */
+
+.bk-copies {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.bk-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel-strong);
+  opacity: 0.55;
+  transform: scale(0.97);
+  transition: opacity 260ms ease, transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 260ms ease, box-shadow 260ms ease;
+}
+
+.bk-copy.is-active {
+  opacity: 1;
+  transform: scale(1);
+  border-color: rgba(241, 189, 105, 0.55);
+}
+
+.bk-copy.is-pick {
+  border-color: rgba(167, 232, 67, 0.6);
+  box-shadow: 0 0 0 3px rgba(167, 232, 67, 0.14);
+}
+
+.theme-light .bk-copy.is-pick {
+  border-color: rgba(46, 125, 50, 0.55);
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+}
+
+.bk-copy-houses {
+  display: flex;
+  gap: 8px;
+  min-height: 24px;
+  color: var(--gold-light);
+}
+
+.bk-copy-house {
+  display: inline-flex;
+}
+
+.bk-copy-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.bk-copy-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.bk-copy-line svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.bk-copy-line.plus svg { color: var(--green); }
+.bk-copy-line.minus svg { color: #ec6a5e; }
+.theme-light .bk-copy-line.minus svg { color: var(--danger); }
+
+.bk-copy-pick {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  border-radius: 50%;
+  background: #2e9d4a;
+  animation: celebration-checkmark-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@media (max-width: 600px) {
+  .bk-card {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .bk-spot-label {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .bk-spot-dot {
+    width: 18px;
+    height: 18px;
+  }
+
+  .bk-spot {
+    transform: translate(-50%, -9px);
+  }
+
+  .bk-spot.is-above {
+    transform: translate(-50%, calc(-100% + 9px));
+  }
+
+  .bk-plate-slot {
+    width: 24px;
+    height: 30px;
+    font-size: 15px;
+  }
+
+  .bk-plate-row {
+    gap: 8px;
+  }
+}
+
+/* Reduced motion: no movement; each scene lands straight on its end state
+   (burnt paper next to a sooty but intact plate, soggy paper next to a clean one). */
+@media (prefers-reduced-motion: reduce) {
+  .backup-stage-inner,
+  .bk-check,
+  .bk-opener-paper.is-saved,
+  .bk-choice.wrong,
+  .bk-choice.correct,
+  .bk-chip,
+  .bk-sort-current,
+  .bk-sort-current.is-wrong,
+  .bk-spot-dot::after,
+  .bk-spot.is-current .bk-spot-dot,
+  .bk-spot-verdict,
+  .bk-item-art > svg,
+  .bk-plate-slot.is-filled,
+  .bk-stamp-field.is-wrong,
+  .bk-copy-pick,
+  .bk-flame {
+    animation: none;
+  }
+
+  .bk-copy {
+    transition: none;
+  }
+
+  .bk-item-art > .bk-flames,
+  .bk-item-art > .bk-water {
+    display: none;
+  }
+
+  .is-fire .bk-paper-sheet,
+  .is-fire .bk-ash,
+  .is-fire .bk-plate-body,
+  .is-flood .bk-ink,
+  .is-flood .bk-paper-sheet,
+  .is-flood .bk-plate-shine {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+
+  .is-flood .bk-plate-shine {
+    animation: none;
+  }
+
+  .is-fire .bk-survived,
+  .is-flood .bk-survived {
+    animation: none;
   }
 }

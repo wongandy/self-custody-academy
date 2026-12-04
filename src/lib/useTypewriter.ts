@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** Types `text` out a character at a time; `skip` shows the rest at once. */
-export function useTypewriter(text: string, speed = 6) {
+/**
+ * Types `text` out a character at a time; `skip` shows the rest at once.
+ * A new `resetKey` retypes the line even when the text is unchanged (e.g. the
+ * same "not quite" line after a second wrong answer).
+ */
+export function useTypewriter(text: string, speed = 6, resetKey = '') {
   const [displayed, setDisplayed] = useState('');
   const [done, setDone] = useState(false);
   const indexRef = useRef(0);
@@ -29,7 +33,7 @@ export function useTypewriter(text: string, speed = 6) {
 
     timerRef.current = timer;
     return () => clearInterval(timer);
-  }, [text, speed]);
+  }, [text, speed, resetKey]);
 
   const skip = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
