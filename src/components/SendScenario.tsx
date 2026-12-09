@@ -17,6 +17,7 @@ import { DeviceSwitcher } from '@/components/DeviceSwitcher';
 import { walletLessonsMentor as mentor } from '@/lib/mentors';
 import en from '@/locales/en';
 import { fmt, useI18n } from '@/lib/i18n';
+import { termForLine, withTerm } from '@/components/TermPopup';
 import { useFitScale } from '@/lib/useFitScale';
 import { useLaptopCableAlign } from '@/lib/useLaptopCableAlign';
 import { useDeviceFit } from '@/lib/useDeviceFit';
@@ -251,6 +252,8 @@ export default function SendScenario({ onComplete }: SendScenarioProps) {
           ? `intro-${introStep}`
           : stage;
   const { displayed, done, skip } = useTypewriter(message, 6, bubbleKey);
+  // Tappable term (TermPopup) for the line being shown, once it has finished typing.
+  const lineTerm = termForLine(message, [[t.lesson6.intro[0], t.terms.signing], [t.lesson6.txSent, t.terms.broadcast], [t.lesson6.txSentDevice, t.terms.broadcast]]);
 
   const spotlight = stage === 'intro';
   useLaptopCableAlign(laptopBodyRef, !spotlight);
@@ -870,7 +873,7 @@ export default function SendScenario({ onComplete }: SendScenarioProps) {
               <div className="mentor-bubble-text-wrap">
                 <p className="mentor-bubble-text-ghost">{message}</p>
                 <p className="mentor-bubble-text">
-                  {displayed}
+                  {done && lineTerm ? withTerm(message, lineTerm.phrase, lineTerm) : displayed}
                   {!done && <span className="typewriter-cursor" />}
                 </p>
               </div>

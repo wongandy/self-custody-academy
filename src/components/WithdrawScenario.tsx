@@ -22,6 +22,7 @@ import { ReceiveQrCode } from '@/components/ReceiveQrCode';
 import { walletLessonsMentor as mentor } from '@/lib/mentors';
 import en from '@/locales/en';
 import { fmt, renderWithIcon, useI18n, withIconMark } from '@/lib/i18n';
+import { termForLine, withTerm } from '@/components/TermPopup';
 import { useFitScale } from '@/lib/useFitScale';
 import { useLaptopCableAlign } from '@/lib/useLaptopCableAlign';
 import { useDeviceFit } from '@/lib/useDeviceFit';
@@ -302,6 +303,8 @@ function WithdrawMentorScene({ onFinish }: { onFinish: () => void }) {
             ? `enter-amount-${amountTooLow}`
             : stage;
   const { displayed, done, skip } = useTypewriter(message, 6, bubbleKey);
+  // Tappable term (TermPopup) for the line being shown, once it has finished typing.
+  const lineTerm = termForLine(message, [[t.lesson5.waiting, t.terms.confirm], [t.lesson5.finished, t.terms.networkFee]]);
 
   const spotlight = stage === 'intro';
   useLaptopCableAlign(laptopBodyRef, !spotlight);
@@ -1097,7 +1100,7 @@ function WithdrawMentorScene({ onFinish }: { onFinish: () => void }) {
               <div className="mentor-bubble-text-wrap">
                 <p className="mentor-bubble-text-ghost">{renderMentorText(message)}</p>
                 <p className="mentor-bubble-text">
-                  {renderMentorText(displayed)}
+                  {done && lineTerm ? withTerm(message, lineTerm.phrase, lineTerm, renderMentorText) : renderMentorText(displayed)}
                   {!done && <span className="typewriter-cursor" />}
                 </p>
               </div>
