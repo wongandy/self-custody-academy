@@ -6,6 +6,7 @@ import { generateMnemonic } from '@/lib/bip39';
 import andyPortrait from '@/components/Andy.webp';
 import en from '@/locales/en';
 import { fmt, renderWithIcon, useI18n, withIconMark } from '@/lib/i18n';
+import { termForLine, withTerm } from '@/components/TermPopup';
 import { useFitScale } from '@/lib/useFitScale';
 import { useContinueNudge } from '@/lib/useContinueNudge';
 import { KnowledgeCheckCard, KnowledgeCheckKicker, useKnowledgeCheck, type KnowledgeQuestion } from '@/components/KnowledgeCheck';
@@ -194,6 +195,8 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
           ? `${walletStateKey}-${recoverIntroStep}`
           : `intro-${introStep}`;
   const { displayed, done, skip } = useTypewriter(mentorMessage, 6, bubbleKey);
+  // Tappable term (TermPopup) for the line being shown, once it has finished typing.
+  const lineTerm = termForLine(mentorMessage, [[t.lesson4.walletResetWarn, t.terms.blockchain]]);
 
   // Lines mark where a button icon goes with `{icon}`; it appears once typing reaches it.
   // The settings and reset-warning lines point at the device's checkmark (named only by the chip, so it carries
@@ -476,7 +479,7 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
               <div className="mentor-bubble-text-wrap">
                 <p className="mentor-bubble-text-ghost">{renderMentorText(mentorMessage)}</p>
                 <p className="mentor-bubble-text">
-                  {renderMentorText(displayed)}
+                  {done && lineTerm ? withTerm(mentorMessage, lineTerm.phrase, lineTerm, renderMentorText) : renderMentorText(displayed)}
                   {!done && <span className="typewriter-cursor" />}
                 </p>
               </div>

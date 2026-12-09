@@ -5,6 +5,7 @@ import { DeviceSwitcher } from '@/components/DeviceSwitcher';
 import { MENTORS, WALLET_LESSONS_MENTOR } from '@/lib/mentors';
 import en, { type Dictionary } from '@/locales/en';
 import { fmt, useI18n } from '@/lib/i18n';
+import { termForLine, withTerm } from '@/components/TermPopup';
 import { useFitScale } from '@/lib/useFitScale';
 import { useLaptopCableAlign } from '@/lib/useLaptopCableAlign';
 import { useDeviceFit } from '@/lib/useDeviceFit';
@@ -264,6 +265,8 @@ export default function ConnectScenario({ onComplete }: ConnectScenarioProps) {
   const bubbleStepIndex = step.kind === 'connected' && syncing ? stepIndex - 1 : stepIndex;
   const bubbleKey = nudgeActive ? 'nudge' : check.active ? check.mentorKey : `${mentorName}-${bubbleStepIndex}-${message}`;
   const { displayed, done, skip } = useTypewriter(message, 6, bubbleKey);
+  // Tappable term (TermPopup) for the line being shown, once it has finished typing.
+  const lineTerm = termForLine(message, [[t.lesson2.keystoreDetails[1], t.terms.privateKey]]);
 
   const walletVisible = stepIndex >= WALLET_INTRO_INDEX;
   const spotlight = !walletVisible;
@@ -1105,7 +1108,7 @@ export default function ConnectScenario({ onComplete }: ConnectScenarioProps) {
               <div className="mentor-bubble-text-wrap">
                 <p className="mentor-bubble-text-ghost">{message}</p>
                 <p className="mentor-bubble-text">
-                  {displayed}
+                  {done && lineTerm ? withTerm(message, lineTerm.phrase, lineTerm) : displayed}
                   {!done && <span className="typewriter-cursor" />}
                 </p>
               </div>

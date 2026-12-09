@@ -684,6 +684,64 @@ const en = {
       },
     ],
   },
+
+  // Tappable jargon in mentor lines. `phrase` is the term's exact wording in the
+  // line it's attached to, in this locale, so each language finds its own words.
+  terms: {
+    close: 'Close',
+    gotIt: 'Got it',
+    // Lesson 1, intro[1].
+    secureChip: {
+      title: 'Secure chip',
+      phrase: 'secure chip',
+      body: [
+        'A special chip built to keep secrets, like the ones in bank cards and passports.',
+        "Even if someone steals your device and takes it apart, it's very hard to get your private keys out.",
+      ],
+    },
+    // Lesson 1, createDone[0].
+    blockchain: {
+      title: 'Blockchain',
+      phrase: 'blockchain',
+      body: ['A public record of where every bitcoin is, kept by thousands of computers worldwide.'],
+    },
+    // Lesson 2, keystoreDetails[1].
+    privateKey: {
+      title: 'Private key',
+      phrase: 'private keys',
+      body: ['A secret number that lets you spend your bitcoin. Whoever has it controls the coins.'],
+    },
+    // Lesson 3, goReceive.
+    address: {
+      title: 'Receive address',
+      phrase: 'receive address',
+      body: ['Like an account number you share to get paid. You can use a new one every time.'],
+    },
+    // Lessons 3 and 5, waiting.
+    confirm: {
+      title: 'Confirmation',
+      phrase: 'confirm',
+      body: ["When your payment is added to the blockchain. After that, it can't be undone."],
+    },
+    // Lesson 5, finished.
+    networkFee: {
+      title: 'Network fee',
+      phrase: 'network fee',
+      body: ['A small fee paid to the computers that add your payment to the blockchain.'],
+    },
+    // Lesson 6, intro[0].
+    signing: {
+      title: 'Signing',
+      phrase: 'signs',
+      body: ['Your device uses your private key to prove the payment is from you. The key never leaves.'],
+    },
+    // Lesson 6, txSent and txSentDevice.
+    broadcast: {
+      title: 'Broadcast',
+      phrase: 'broadcast',
+      body: ['Sending your signed payment out to the whole Bitcoin network.'],
+    },
+  },
 } as const;
 
 type Widen<T> = T extends string ? string : { readonly [K in keyof T]: Widen<T[K]> };

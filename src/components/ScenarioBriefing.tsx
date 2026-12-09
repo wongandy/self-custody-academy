@@ -7,6 +7,7 @@ import { useContinueNudge } from '@/lib/useContinueNudge';
 import andyPortrait from '@/components/Andy.webp';
 import en from '@/locales/en';
 import { fmt, renderWithIcon, useI18n, withIconMark } from '@/lib/i18n';
+import { termForLine, withTerm } from '@/components/TermPopup';
 
 const NUDGE_DURATION_MS = 1250;
 
@@ -201,6 +202,12 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
         {baseMentorMessage === l1.powerOn ? <Power size={12} strokeWidth={2.4} /> : <Check size={12} strokeWidth={2.6} />}
       </span>,
     );
+
+  // Tappable terms (TermPopup): at most one per line, shown once the line has finished typing.
+  const lineTerm = termForLine(mentorMessage, [
+    [l1.intro[1], t.terms.secureChip],
+    [l1.createDone[0], t.terms.blockchain],
+  ]);
 
   const canContinue = nudgeActive
     ? false
@@ -465,7 +472,9 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
               <div className="mentor-bubble-text-wrap">
                 <p className="mentor-bubble-text-ghost">{renderMentorText(mentorMessage)}</p>
                 <p className="mentor-bubble-text">
-                  {renderMentorText(displayed)}
+                  {done && lineTerm
+                    ? withTerm(mentorMessage, lineTerm.phrase, lineTerm)
+                    : renderMentorText(displayed)}
                   {!done && <span className="typewriter-cursor" />}
                 </p>
               </div>
