@@ -77,7 +77,7 @@ const en = {
     eyebrow: "About",
     titleBefore: "Hi, I'm ",
     titleEm: "Andy",
-    titleAfter: " 👋",
+    titleAfter: "",
     intro: [
       "I'm a Bitcoiner who's a little obsessed with self-custody.",
       "Most people learn it from videos and articles but never try it hands-on. Setting up a wallet feels daunting, and one mistake feels costly.",
@@ -89,7 +89,7 @@ const en = {
       { title: "Teaching", body: "I run regular self-custody workshops at Code Orange. Join us on Discord." },
       { title: "Speaking", body: "I've spoken on a self-custody panel at Bitmela and presented this site at Bitcoin Thailand Conference." },
       { title: "Meetups", body: "I host Bitcoin meetups in Cebu City. Come say hi!" },
-      { title: "Learning", body: "I trained with My First Bitcoin's Educator Training Program and AmityAge's Bitcoin Educators Academy, learning to explain Bitcoin simply and answer the tough questions." },
+      { title: "Learning", body: "I completed My First Bitcoin's Educator Training Program and AmityAge's Bitcoin Educators Academy." },
     ],
     eventsTitle: 'Out in the wild',
     eventsIntro: 'A few moments from teaching, talking and learning Bitcoin across Asia.',

@@ -72,7 +72,7 @@ const th: Dictionary = {
     eyebrow: "เกี่ยวกับ",
     titleBefore: "สวัสดีครับ ผม",
     titleEm: "แอนดี้",
-    titleAfter: " 👋",
+    titleAfter: "",
     intro: [
       "ผมเป็นคนรัก Bitcoin ที่หลงใหลเรื่องการเก็บรักษาด้วยตัวเองอยู่นิดหน่อย",
       "หลายคนเรียนรู้จากวิดีโอและบทความ แต่ไม่เคยได้ลงมือทำจริง การตั้งค่าวอลเล็ตดูน่ากลัว และพลาดแค่ครั้งเดียวก็อาจเสียหายได้",
@@ -84,7 +84,7 @@ const th: Dictionary = {
       { title: "สอน", body: "ผมจัดเวิร์กช็อปเรื่องการเก็บรักษา Bitcoin ด้วยตัวเองที่ Code Orange เป็นประจำ มาร่วมกับเราได้ที่ Discord" },
       { title: "เป็นวิทยากร", body: "ผมเคยร่วมเวทีเสวนาเรื่องการเก็บรักษาด้วยตัวเองที่งาน Bitmela และได้นำเสนอเว็บนี้ที่งาน Bitcoin Thailand Conference" },
       { title: "มีตอัป", body: "ผมจัดมีตอัป Bitcoin ที่เมืองเซบู แวะมาทักทายกันได้!" },
-      { title: "เรียนรู้", body: "ผมผ่านการอบรม Educator Training Program ของ My First Bitcoin และ Bitcoin Educators Academy ของ AmityAge ฝึกอธิบาย Bitcoin ให้เข้าใจง่ายและตอบคำถามยากๆ" },
+      { title: "เรียนรู้", body: "ผมผ่านการอบรม Educator Training Program ของ My First Bitcoin และ Bitcoin Educators Academy ของ AmityAge" },
     ],
     eventsTitle: 'ภาพจากงานจริง',
     eventsIntro: 'บางช่วงเวลาจากการสอน พูดคุย และเรียนรู้เรื่อง Bitcoin ทั่วเอเชีย',
