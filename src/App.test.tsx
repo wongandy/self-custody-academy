@@ -93,7 +93,7 @@ describe('pages with their own URL', () => {
     window.history.replaceState(null, '', '/roadmap');
     const user = userEvent.setup();
     renderApp();
-    await user.click(await lessonCard(en.roadmap.titles[2]));
+    await user.click(await lessonCard(en.roadmap.titles[3]));
     expect(window.location.pathname).toBe('/lessons/receive-bitcoin');
     expect(screen.getByRole('button', { name: en.header.backRoadmap })).toBeInTheDocument();
   });
@@ -105,17 +105,12 @@ describe('pages with their own URL', () => {
     expect(screen.getByRole('button', { name: en.header.backRoadmap })).toBeInTheDocument();
   });
 
-  it('opens the hidden Lesson 7 only at its test URL, and keeps the playground at /test', () => {
+  it("sends Lesson 2's old review URL to its real one, and keeps the playground at /test", () => {
     window.history.replaceState(null, '', '/lessons/store-recovery-phrase-test');
     const { unmount } = renderApp();
-    expect(window.location.pathname).toBe('/lessons/store-recovery-phrase-test');
-    expect(document.title).toContain(en.lesson7.title);
+    expect(window.location.pathname).toBe('/lessons/store-recovery-phrase');
+    expect(document.title).toContain(en.roadmap.titles[1]);
     unmount();
-
-    window.history.replaceState(null, '', '/lessons/store-recovery-phrase');
-    const { unmount: unmountReleased } = renderApp();
-    expect(window.location.pathname).toBe('/');
-    unmountReleased();
 
     window.history.replaceState(null, '', '/test');
     renderApp();
@@ -134,7 +129,7 @@ describe('pages with their own URL', () => {
     window.history.replaceState(null, '', '/roadmap');
     const user = userEvent.setup();
     renderApp();
-    await user.click(await lessonCard(en.roadmap.titles[2]));
+    await user.click(await lessonCard(en.roadmap.titles[3]));
     await act(async () => {
       window.history.pushState(null, '', '/roadmap');
       window.dispatchEvent(new PopStateEvent('popstate'));
@@ -179,8 +174,8 @@ describe('search engine tags', () => {
   it("gives a lesson its own title, description and canonical URL", () => {
     window.history.replaceState(null, '', '/lessons/receive-bitcoin');
     renderApp();
-    expect(document.title).toBe(`Lesson 3: ${en.roadmap.titles[2]} · Self-Custody Academy`);
-    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(en.roadmap.descriptions[2]);
+    expect(document.title).toBe(`Lesson 4: ${en.roadmap.titles[3]} · Self-Custody Academy`);
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(en.roadmap.descriptions[3]);
     expect(canonical()).toBe('https://selfcustody.academy/lessons/receive-bitcoin');
   });
 
@@ -252,7 +247,7 @@ describe('account menu', () => {
     await user.click(await accountButton());
     await user.click(screen.getByRole('menuitem', { name: en.header.myRoadmap }));
     expect(window.location.pathname).toBe('/roadmap');
-    expect(await screen.findByText('3 of 6 lessons complete')).toBeInTheDocument();
+    expect(await screen.findByText('3 of 7 lessons complete')).toBeInTheDocument();
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
@@ -268,7 +263,7 @@ describe('account menu', () => {
     await user.click(await accountButton());
     const next = await screen.findByRole('menuitem', { name: /Continue Lesson 4/ });
     await user.click(next);
-    expect(window.location.pathname).toBe('/lessons/recover-hardware-wallet');
+    expect(window.location.pathname).toBe('/lessons/receive-bitcoin');
     expect(screen.getByRole('button', { name: en.header.backRoadmap })).toBeInTheDocument();
   });
 
@@ -305,7 +300,7 @@ describe('account menu', () => {
     await user.click(await accountButton());
     await user.click(await screen.findByRole('menuitem', { name: /Continue Lesson 4/ }));
     await user.click(screen.getByRole('button', { name: en.header.leaveLesson.leave }));
-    expect(window.location.pathname).toBe('/lessons/recover-hardware-wallet');
+    expect(window.location.pathname).toBe('/lessons/receive-bitcoin');
   });
 
   it('after a menu trip, the back arrow still leaves for the roadmap', async () => {

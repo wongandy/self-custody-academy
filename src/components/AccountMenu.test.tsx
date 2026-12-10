@@ -61,7 +61,7 @@ describe('AccountMenu', () => {
   it('links to the roadmap and the next lesson by their real URLs', async () => {
     const { open } = renderMenu({ completedLessons: [1, 2] });
     await open();
-    expect(screen.getByRole('menuitem', { name: /Continue Lesson 3/ })).toHaveAttribute('href', '/lessons/receive-bitcoin');
+    expect(screen.getByRole('menuitem', { name: /Continue Lesson 3/ })).toHaveAttribute('href', '/lessons/connect-wallet-software');
     expect(screen.getByRole('menuitem', { name: en.header.myRoadmap })).toHaveAttribute('href', '/roadmap');
   });
 
@@ -78,7 +78,7 @@ describe('AccountMenu', () => {
   });
 
   it('drops Continue once every lesson is done', async () => {
-    const { open } = renderMenu({ completedLessons: [1, 2, 3, 4, 5, 6] });
+    const { open } = renderMenu({ completedLessons: [1, 2, 3, 4, 5, 6, 7] });
     await open();
     expect(menu()).not.toHaveTextContent(en.roadmap.pathComplete);
     expect(screen.queryByRole('menuitem', { name: /Continue/ })).not.toBeInTheDocument();

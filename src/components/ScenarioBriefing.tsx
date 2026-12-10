@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Check, CheckCircle2, ChevronRight, Power, XCircle } from 'lucide-react';
+import { Check, CheckCircle2, ChevronRight, FileText, Power, XCircle } from 'lucide-react';
 import HardwareWallet, { type ExpectedAction, type WalletPhase } from '@/components/HardwareWallet';
 import { getSessionMnemonic, persistMnemonic } from '@/lib/walletSession';
 import { useFitScale } from '@/lib/useFitScale';
@@ -10,6 +10,9 @@ import { fmt, renderWithIcon, useI18n, withIconMark } from '@/lib/i18n';
 import { termForLine, withTerm } from '@/components/TermPopup';
 
 const NUDGE_DURATION_MS = 1250;
+// `{paper}` in a line marks the paper button's icon, next to any `{icon}` device button.
+// Like ICON_MARK, a single private-use character so the typewriter reveals it in one step.
+const PAPER_MARK = '';
 
 type ScenarioBriefingProps = {
   onComplete: () => void;
@@ -112,6 +115,9 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
   const [wrongOptionId, setWrongOptionId] = useState<string | null>(null);
   const [wrongAttempt, setWrongAttempt] = useState(0);
   const [nudgeActive, setNudgeActive] = useState(false);
+  // The word check lets the learner look at "their paper" (the phrase they were told
+  // to write down), since in a simulation few people really write it.
+  const [showingWords, setShowingWords] = useState(false);
   const nudgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
   const { continueRef, pointToContinue } = useContinueNudge();
@@ -150,7 +156,15 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
     'reset-done': l1.factoryReset,
     'ready-menu': l1.readyMenu,
   };
-  const baseMentorMessage = isInIntro
+  const paperAvailable = walletPhase === 'create-quiz' && !knowledgeCheckActive;
+  const paperWords = showingWords && paperAvailable ? getSessionMnemonic() : null;
+  // The recovery words themselves are never translated.
+  const paperMessage = paperWords
+    ? fmt(l1.paperWords, { words: paperWords.map((w, i) => `${i + 1}. ${w}`).join('  ') })
+    : null;
+  const baseMentorMessage = paperMessage
+    ? paperMessage
+    : isInIntro
     ? currentIntroMessage
     : knowledgeCheckActive
       ? knowledgeFeedback === 'wrong'
@@ -169,9 +183,11 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
           : walletPhase === 'create-done'
             ? l1.createDone[createDoneStep] ?? l1.createDone[0]
             : phaseMessages[walletPhase] || l1.powerOn;
-  const mentorMessage = withIconMark(nudgeActive ? t.common.nudge : baseMentorMessage);
+  const mentorMessage = withIconMark(nudgeActive ? t.common.nudge : baseMentorMessage).replace('{paper}', PAPER_MARK);
   const mentorMessageKey = nudgeActive
     ? 'nudge'
+    : paperMessage
+      ? 'paper-words'
     : knowledgeCheckActive
       ? `knowledge-check-${quizIndex}-${knowledgeFeedback}-${wrongAttempt}`
       : isInIntro
@@ -192,7 +208,7 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
     baseMentorMessage === l1.createIntro ||
     baseMentorMessage === l1.createWords[CREATE_WORDS_COUNT - 1] ||
     baseMentorMessage === l1.createQuiz;
-  const renderMentorText = (text: string) =>
+  const renderDeviceIcon = (text: string) =>
     renderWithIcon(
       text,
       <span
@@ -202,6 +218,26 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
         {baseMentorMessage === l1.powerOn ? <Power size={12} strokeWidth={2.4} /> : <Check size={12} strokeWidth={2.6} />}
       </span>,
     );
+  const renderMentorText = (text: string) => {
+    const at = text.indexOf(PAPER_MARK);
+    if (at === -1) return renderDeviceIcon(text);
+    // Keep the paper icon glued to the word before it, as renderWithIcon does.
+    const before = text.slice(0, at);
+    const wordStart = before.search(/\S+$/);
+    const splitAt = wordStart === -1 ? at : wordStart;
+    return (
+      <>
+        {renderDeviceIcon(before.slice(0, splitAt))}
+        <span style={{ whiteSpace: 'nowrap' }}>
+          {before.slice(splitAt)}
+          <span className="mentor-copy-button-indicator paper" aria-hidden="true">
+            <FileText size={12} strokeWidth={2.2} />
+          </span>
+        </span>
+        {text.slice(at + PAPER_MARK.length)}
+      </>
+    );
+  };
 
   // Tappable terms (TermPopup): at most one per line, shown once the line has finished typing.
   const lineTerm = termForLine(mentorMessage, [
@@ -244,6 +280,9 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
   useEffect(() => {
     if (walletPhase === 'create-done') {
       setCreateDoneStep(0);
+    }
+    if (walletPhase !== 'create-quiz') {
+      setShowingWords(false);
     }
   }, [walletPhase]);
 
@@ -461,6 +500,21 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
               <img className="mentor-portrait-image" src={andyPortrait} alt={fmt(t.common.mentorAria, { name: 'Andy' })} />
             </div>
             <div className="mentor-portrait-badge">Andy</div>
+            {paperAvailable && (
+              <button
+                className={`paper-reveal-btn paper-reveal-pop ${showingWords ? 'active' : 'paper-reveal-pulse'}`}
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowingWords((prev) => !prev);
+                }}
+                aria-label={showingWords ? l1.hidePhrase : l1.showPhrase}
+                title={showingWords ? l1.hidePhrase : l1.showPhrase}
+              >
+                <FileText size={18} strokeWidth={2.2} />
+              </button>
+            )}
           </div>
           <div
             ref={bubbleRef}

@@ -1,7 +1,7 @@
 /**
  * TEMPORARY — wallet software tab content for the /test sandbox.
  *
- * Lessons 4–6 each draw only the tabs their story needs. In sandbox mode every
+ * Lessons 5–7 each draw only the tabs their story needs. In sandbox mode every
  * sidebar tab opens, and a tab the lesson doesn't draw shows this stand-in
  * (the same markup the lessons use, with sample data and no device link).
  */
@@ -20,7 +20,7 @@ export const WALLET_TABS = [
 ] as const;
 
 const RECEIVE_ADDRESS = STORY_ADDRESSES.receive;
-// The wallet as Lesson 5 leaves it, with the dates and amounts the learner's lessons saved.
+// The wallet as Lesson 6 leaves it, with the dates and amounts the learner's lessons saved.
 const ledger = () => resolveLedger('withdraw');
 const walletBalance = () => { const l = ledger(); return formatBtc(l[l.length - 1].balance_sats); };
 const transactions = () => ledger().map(toTxRow).reverse();

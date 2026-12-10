@@ -54,35 +54,35 @@ const CONNECTION_DELAYS: Record<ConnectionPhase, number> = {
 
 const NUDGE_DURATION_MS = 1250;
 
-// Answer key for the check-in; the wording is `lesson2.questions`, in this order.
+// Answer key for the check-in; the wording is `lesson4.questions`, in this order.
 const KNOWLEDGE_QUESTIONS: KnowledgeQuestion[] = [
   { optionIds: ['view', 'reset', 'phrase'], correctId: 'view' },
 ];
 
 // One speaking turn per line, in order. With Maria switched on
-// (src/lib/mentors.ts) Andy hands over (`lesson2.andy`), then Maria takes it
-// (`lesson2.maria`); otherwise Andy teaches the lesson alone (`lesson2.solo`).
+// (src/lib/mentors.ts) Andy hands over (`lesson4.andy`), then Maria takes it
+// (`lesson4.maria`); otherwise Andy teaches the lesson alone (`lesson4.solo`).
 // Deriving the turns from the dictionary's lists means adding or removing a
 // line can never leave a turn without a line or shift the lines out of step.
 // Every locale has the same list lengths.
 // The Settings and keystore explanations work the same way: one step per line.
 const WITH_MARIA = WALLET_LESSONS_MENTOR === 'maria';
-const HANDOFF_COUNT = en.lesson2.andy.length;
+const HANDOFF_COUNT = en.lesson3.andy.length;
 const INTRO_STEPS: Step[] = WITH_MARIA
   ? [
-    ...en.lesson2.andy.map((): Step => ({ kind: 'mentor', mentor: 'andy' })),
-    ...en.lesson2.maria.map((): Step => ({ kind: 'mentor', mentor: 'maria' })),
+    ...en.lesson3.andy.map((): Step => ({ kind: 'mentor', mentor: 'andy' })),
+    ...en.lesson3.maria.map((): Step => ({ kind: 'mentor', mentor: 'maria' })),
   ]
-  : en.lesson2.solo.map((): Step => ({ kind: 'mentor', mentor: 'solo' }));
+  : en.lesson3.solo.map((): Step => ({ kind: 'mentor', mentor: 'solo' }));
 const STEPS: Step[] = [
   ...INTRO_STEPS,
   { kind: 'wallet-intro' },
   { kind: 'wallet-name' },
-  ...en.lesson2.walletSettings.map((): Step => ({ kind: 'wallet-settings' })),
+  ...en.lesson3.walletSettings.map((): Step => ({ kind: 'wallet-settings' })),
   { kind: 'device-arrival' },
   { kind: 'connect-request' },
   { kind: 'device-prompt' },
-  ...en.lesson2.keystoreDetails.map((): Step => ({ kind: 'keystore-details' })),
+  ...en.lesson3.keystoreDetails.map((): Step => ({ kind: 'keystore-details' })),
   { kind: 'open-transactions' },
   { kind: 'connected' },
 ];
@@ -102,7 +102,7 @@ const KEYSTORE = {
 };
 const WALLET_NAME_MAX = 24;
 
-// A brand-new wallet: nothing has been sent to it yet (Lesson 3 brings the first payment).
+// A brand-new wallet: nothing has been sent to it yet (Lesson 4 brings the first payment).
 const WALLET_BALANCE = '0.00000';
 const WALLET_APP_NAME = 'Cairn';
 const TRANSACTIONS: { date: string; value: string; balance: string; incoming: boolean }[] = [];
@@ -147,7 +147,7 @@ function useTypewriter(text: string, speed = 6, resetKey = '') {
   return { displayed, done, skip };
 }
 
-function stepMessage(l4: Dictionary['lesson2'], step: Step, stepIndex: number): string {
+function stepMessage(l4: Dictionary['lesson3'], step: Step, stepIndex: number): string {
   switch (step.kind) {
     case 'mentor':
       if (step.mentor === 'solo') return l4.solo[stepIndex] ?? '';
@@ -176,7 +176,7 @@ function stepMessage(l4: Dictionary['lesson2'], step: Step, stepIndex: number): 
 
 export default function ConnectScenario({ onComplete }: ConnectScenarioProps) {
   const { t } = useI18n();
-  const l4 = t.lesson2;
+  const l4 = t.lesson3;
   const [stepIndex, setStepIndex] = useState(0);
   const [connectRequested, setConnectRequested] = useState(false);
   const [connected, setConnected] = useState(false);
@@ -266,7 +266,7 @@ export default function ConnectScenario({ onComplete }: ConnectScenarioProps) {
   const bubbleKey = nudgeActive ? 'nudge' : check.active ? check.mentorKey : `${mentorName}-${bubbleStepIndex}-${message}`;
   const { displayed, done, skip } = useTypewriter(message, 6, bubbleKey);
   // Tappable term (TermPopup) for the line being shown, once it has finished typing.
-  const lineTerm = termForLine(message, [[t.lesson2.keystoreDetails[1], t.terms.privateKey]]);
+  const lineTerm = termForLine(message, [[t.lesson3.keystoreDetails[1], t.terms.privateKey]]);
 
   const walletVisible = stepIndex >= WALLET_INTRO_INDEX;
   const spotlight = !walletVisible;

@@ -20,16 +20,16 @@ type RecoverScenarioProps = {
 
 type MenuSelection = 'idle' | 'create-intro' | 'recover-intro' | 'send-blocked';
 
-// Andy's lines live in the dictionary (`lesson4`). He reads `intro` in order
+// Andy's lines live in the dictionary (`lesson5`). He reads `intro` in order
 // while the wallet is still hidden; the hand-over line (`handover`) always comes
 // right after them and the wallet window appears on it, so lines added to
 // `intro` play first, in the spotlight.
-const HANDOVER_INDEX = en.lesson4.intro.length;
-const RECOVER_INTRO_COUNT = en.lesson4.recoverIntro.length;
+const HANDOVER_INDEX = en.lesson5.intro.length;
+const RECOVER_INTRO_COUNT = en.lesson5.recoverIntro.length;
 
 const NUDGE_DURATION_MS = 1250;
 
-// Answer key for the check-in; the wording is `lesson4.questions`, in this order.
+// Answer key for the check-in; the wording is `lesson5.questions`, in this order.
 const KNOWLEDGE_QUESTIONS: KnowledgeQuestion[] = [
   { optionIds: ['safe', 'gone', 'company'], correctId: 'safe' },
 ];
@@ -76,7 +76,7 @@ function useTypewriter(text: string, speed = 6, resetKey = '') {
 
 export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioProps) {
   const { t } = useI18n();
-  const l3 = t.lesson4;
+  const l3 = t.lesson5;
   const INTRO_MESSAGES = [...l3.intro, l3.handover];
   const MENTOR_MESSAGES: Record<string, string> = {
     'wallet-menu': l3.walletMenu,
@@ -196,7 +196,7 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
           : `intro-${introStep}`;
   const { displayed, done, skip } = useTypewriter(mentorMessage, 6, bubbleKey);
   // Tappable term (TermPopup) for the line being shown, once it has finished typing.
-  const lineTerm = termForLine(mentorMessage, [[t.lesson4.walletResetWarn, t.terms.blockchain]]);
+  const lineTerm = termForLine(mentorMessage, [[t.lesson5.walletResetWarn, t.terms.blockchain]]);
 
   // Lines mark where a button icon goes with `{icon}`; it appears once typing reaches it.
   // The settings and reset-warning lines point at the device's checkmark (named only by the chip, so it carries

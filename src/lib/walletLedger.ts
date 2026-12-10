@@ -1,7 +1,7 @@
 // The payments the learner makes in the simulated wallet, in story order:
-//   receive  — Lesson 3, sending the receive address in the chat
-//   withdraw — Lesson 5, confirming the exchange withdrawal
-//   send     — Lesson 6, approving the payment on the hardware wallet
+//   receive  — Lesson 4, sending the receive address in the chat
+//   withdraw — Lesson 6, confirming the exchange withdrawal
+//   send     — Lesson 7, approving the payment on the hardware wallet
 //
 // Each payment is stamped with the moment the learner made it and keeps its
 // amount, fee and resulting balance. The list lives in localStorage (so the
@@ -36,11 +36,11 @@ export const toSats = (btc: string) => Math.round(Number(btc) * SATS_PER_BTC);
 
 /** The addresses in the lesson story. */
 export const STORY_ADDRESSES = {
-  /** The wallet's first receive address (Lesson 3, and the sandbox). */
+  /** The wallet's first receive address (Lesson 4, and the sandbox). */
   receive: 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu',
-  /** The wallet address the exchange withdraws to (Lesson 5). */
+  /** The wallet address the exchange withdraws to (Lesson 6). */
   withdraw: 'bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g',
-  /** Maria's address, where Lesson 6 sends. */
+  /** Maria's address, where Lesson 7 sends. */
   maria: 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
 } as const;
 
