@@ -41,9 +41,9 @@ const VERIFY_REJECT_NUDGE_MS = 5000;
 
 type NudgeKind = 'generic' | 'early-copy' | 'verify-reject';
 
-// The mentor's lines live in the dictionary (`lesson3`); every locale has the same list lengths.
-const INTRO_COUNT = en.lesson3.intro.length;
-const SENDING_COUNT = en.lesson3.sending.length;
+// The mentor's lines live in the dictionary (`lesson5`); every locale has the same list lengths.
+const INTRO_COUNT = en.lesson4.intro.length;
+const SENDING_COUNT = en.lesson4.sending.length;
 
 type MentorStage =
   | 'intro'
@@ -59,7 +59,7 @@ type MentorStage =
 
 const CONTINUE_STAGES = new Set<MentorStage>(['intro', 'sending', 'finished']);
 
-// Answer key for the check-in; the wording is `lesson3.questions`, in this order.
+// Answer key for the check-in; the wording is `lesson5.questions`, in this order.
 const KNOWLEDGE_QUESTIONS: KnowledgeQuestion[] = [
   { optionIds: ['match', 'faster', 'fee'], correctId: 'match' },
 ];
@@ -67,7 +67,7 @@ const KNOWLEDGE_QUESTIONS: KnowledgeQuestion[] = [
 type TransactionRow = TxRow & { fresh?: boolean };
 
 // A valid native SegWit address: the first receive address of the public BIP84
-// test wallet (m/84'/0'/0'/0/0), so it belongs to no real person. Lesson 5's
+// test wallet (m/84'/0'/0'/0/0), so it belongs to no real person. Lesson 6's
 // withdrawal uses the next one (…/0/1): a fresh address for every payment.
 const RECEIVE_ADDRESS = STORY_ADDRESSES.receive;
 const RECEIVE_SATS = 10_000_000;
@@ -114,9 +114,9 @@ function useTypewriter(text: string, speed = 6, resetKey = '') {
 
 function ReceiveMentorScene({ onFinish }: { onFinish: () => void }) {
   const { t } = useI18n();
-  // Same title bar as lesson 2: the wallet name the learner chose there
+  // Same title bar as lesson 3: the wallet name the learner chose there
   const [windowTitle] = useState(() => walletWindowTitle('Cairn', getWalletName()));
-  const l5 = t.lesson3;
+  const l5 = t.lesson4;
   const [stage, setStage] = useState<MentorStage>('intro');
   const [introStep, setIntroStep] = useState(0);
   const [sendingStep, setSendingStep] = useState(0);
@@ -215,7 +215,7 @@ function ReceiveMentorScene({ onFinish }: { onFinish: () => void }) {
             : stage;
   const { displayed, done, skip } = useTypewriter(message, 6, bubbleKey);
   // Tappable term (TermPopup) for the line being shown, once it has finished typing.
-  const lineTerm = termForLine(message, [[t.lesson3.goReceive, t.terms.address], [t.lesson3.waiting, t.terms.confirm]]);
+  const lineTerm = termForLine(message, [[t.lesson4.goReceive, t.terms.address], [t.lesson4.waiting, t.terms.confirm]]);
 
   // Lines that name the device's checkmark button show a chip that mirrors it.
   const renderMentorText = (text: string) =>
@@ -469,7 +469,7 @@ function ReceiveMentorScene({ onFinish }: { onFinish: () => void }) {
     );
   }, [spotlight]);
 
-  // The wallet is brand new (Lesson 2 left it empty), so this is its first payment.
+  // The wallet is brand new (Lesson 3 left it empty), so this is its first payment.
   // The row comes from the saved payment, stamped when the address was sent.
   const received = txArrived ? resolveLedger('receive')[0] : null;
   const balance = formatBtc(received?.balance_sats ?? 0);

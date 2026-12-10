@@ -6,15 +6,10 @@
 //   3. add its art (an SVG in LessonArt, or an image in its IMAGES map);
 //   4. add its `scenario-N` screen and component in App.tsx;
 //   5. add a Supabase migration widening the `completed_lessons` check, which currently
-//      allows only 1–6 (see 20261110000000_add_completed_lessons.sql). Without it, saving
+//      allows only 1–7 (see 20261203000000_allow_lesson_7.sql). Without it, saving
 //      progress for the new lesson to an account fails.
-//
-// Lesson 7 ("Store your recovery phrase", BackupScenario) is built but HIDDEN: it is not
-// listed here, so it isn't on the roadmap and saves no progress. It opens only at
-// /lessons/store-recovery-phrase-test. To release it: add
-// { number: 7, slug: 'store-recovery-phrase' } here, move `lesson7.title`/`description`
-// into `roadmap.titles`/`descriptions` in every locale, render it as 'scenario-7' in
-// App.tsx, add it to the sitemap, and apply 20261203000000_allow_lesson_7.sql.
+// Inserting a lesson mid-path renumbers the ones after it: that also needs a migration
+// renumbering saved progress, and a matching step in localProgress.ts (see Lesson 2).
 export type Lesson = {
   number: number;
   slug: string;
@@ -22,11 +17,12 @@ export type Lesson = {
 
 export const LESSONS: readonly Lesson[] = [
   { number: 1, slug: 'set-up-hardware-wallet' },
-  { number: 2, slug: 'connect-wallet-software' },
-  { number: 3, slug: 'receive-bitcoin' },
-  { number: 4, slug: 'recover-hardware-wallet' },
-  { number: 5, slug: 'withdraw-from-exchange' },
-  { number: 6, slug: 'send-bitcoin' },
+  { number: 2, slug: 'store-recovery-phrase' },
+  { number: 3, slug: 'connect-wallet-software' },
+  { number: 4, slug: 'receive-bitcoin' },
+  { number: 5, slug: 'recover-hardware-wallet' },
+  { number: 6, slug: 'withdraw-from-exchange' },
+  { number: 7, slug: 'send-bitcoin' },
 ];
 
 /** The lesson's own URL path. */

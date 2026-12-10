@@ -200,7 +200,7 @@ const en = {
   },
   andyFinale: {
     lines: [
-      "You did it, all six lessons done! You set up a hardware wallet, received bitcoin, recovered your wallet, withdrew from an exchange and sent a payment. That's real self-custody.",
+      "You did it, all seven lessons done! You set up a hardware wallet, stored your recovery phrase, received bitcoin, recovered your wallet, withdrew from an exchange and sent a payment. That's real self-custody.",
       "Going Deeper is up next: passphrases, multisig and air-gapped signing. I'm still building those lessons, so check back soon. Until then, replay any lesson whenever you want a refresher.",
     ],
   },
@@ -231,6 +231,7 @@ const en = {
     nextLessons: 'More lessons',
     titles: [
       'Set up hardware wallet',
+      'Store your recovery phrase',
       'Connect to wallet software',
       'Receiving Bitcoin',
       'Recover hardware wallet',
@@ -239,6 +240,7 @@ const en = {
     ],
     descriptions: [
       'Initialize your device and write down your recovery phrase.',
+      'Keep your 12 words safe from fire, flood and prying eyes.',
       'Pair your device with an app to see your balance.',
       'Create and check an address, then receive your first bitcoin.',
       'Restore your wallet from the recovery phrase if the device is lost.',
@@ -320,7 +322,10 @@ const en = {
       'This is your 12-word recovery phrase. Write it on paper — never photograph it or type it into a computer.',
       'Keep it somewhere safe and private, and never share it with anyone. Whoever gets it can steal your Bitcoin. Press{icon} to continue.',
     ],
-    createQuiz: 'Now prove you wrote it down. Pick the correct word for the position shown, then press{icon}.',
+    createQuiz: "Now prove you wrote it down. Pick the correct word for the position shown, then press{icon}. For convenience, I've kept a copy of your words on this paper{paper}.",
+    paperWords: 'Here are your 12 words: {words}',
+    showPhrase: 'Show your paper',
+    hidePhrase: 'Hide your paper',
     createDone: [
       "Nice work — your wallet is created! Remember, your Bitcoin doesn't live on this device. It stays on the blockchain.",
       'The device just holds the private keys that let you spend it.',
@@ -341,9 +346,53 @@ const en = {
     ],
   },
 
-  // Lesson 2 — Connect to wallet software. Andy teaches it alone (`solo`); with
-  // Maria switched on (src/lib/mentors.ts) Andy hands over to her instead.
+  // Lesson 2 — Store your recovery phrase (no device: Andy reacts to hiding spots in a room).
   lesson2: {
+    intro: [
+      "You wrote your recovery phrase on paper. Your device can be replaced, but those 12 words can't.",
+      'So keep them on paper only. Never take a photo of them or type them into anything.',
+    ],
+    spots: {
+      intro: "Here's a typical home. Where would you keep your paper{icon}? Drag it to a spot, or tap one.",
+      roomAria: 'A room with a window, a desk, a backpack on a hook, a bookshelf, a safe and a fridge',
+      paperAria: 'Your recovery phrase paper. Drag it to a spot, or tap a spot.',
+      names: {
+        backpack: 'Backpack',
+        fridge: 'Fridge door',
+        book: 'Inside a book',
+        safe: 'Fireproof safe',
+        relative: "A relative's home",
+      },
+      verdicts: {
+        risky: 'Risky',
+        okay: 'Okay',
+        good: 'Good',
+      },
+      reactions: {
+        backpack: 'It goes everywhere you go. So it can get lost, stolen or looked through.',
+        fridge: 'Everyone who visits will see it. Never leave it on display.',
+        book: "Guests won't find it, so that's fine against theft. But books burn, and they get given away in a clear-out.",
+        safe: 'Good choice. Locked, and built to survive a fire. Bolt it down if you can.',
+        relative: 'It survives a fire at your home. But whoever holds it can take your bitcoin, even your relatives.',
+      },
+    },
+    knowledgePrompts: ['Before you go, one quick question.'],
+    questions: [
+      {
+        question: 'Why is a fireproof safe a good spot?',
+        options: {
+          hidden: "It's locked, and it survives a fire",
+          unopenable: 'Nobody can ever open it',
+          carry: 'You can take it everywhere',
+        },
+        correctLine: 'Right. Locked away, and tough enough for a fire.',
+      },
+    ],
+  },
+
+  // Lesson 3 — Connect to wallet software. Andy teaches it alone (`solo`); with
+  // Maria switched on (src/lib/mentors.ts) Andy hands over to her instead.
+  lesson3: {
     solo: [
       "Now let's connect your hardware wallet to a wallet software — a laptop app for viewing your wallet's balance, history and payments.",
       "You already have one installed called Cairn. Let's open it and take a look.",
@@ -393,8 +442,8 @@ const en = {
     ],
   },
 
-  // Lesson 3 — Receiving Bitcoin (taught by the wallet-lessons mentor)
-  lesson3: {
+  // Lesson 4 — Receiving Bitcoin (taught by the wallet-lessons mentor)
+  lesson4: {
     intro: [
       "Let's walk through receiving Bitcoin with your hardware wallet. Remember: your Bitcoin lives on the blockchain, not inside the device.",
       "Your hardware wallet's main job is just to hold your private keys so you can safely access and control those funds.",
@@ -437,8 +486,8 @@ const en = {
     ],
   },
 
-  // Lesson 4 — Recover hardware wallet (Andy)
-  lesson4: {
+  // Lesson 5 — Recover hardware wallet (Andy)
+  lesson5: {
     intro: [
       "Now let's cover one of the most overlooked skills in self-custody: recovering your wallet if your device is lost, stolen or destroyed.",
       "Your recovery phrase is universal — it works on most hardware wallets. Let's go back to your device and I'll show you how.",
@@ -480,8 +529,8 @@ const en = {
     ],
   },
 
-  // Lesson 5 — Withdraw from exchange (taught by the wallet-lessons mentor)
-  lesson5: {
+  // Lesson 6 — Withdraw from exchange (taught by the wallet-lessons mentor)
+  lesson6: {
     intro: [
       'Time to take your Bitcoin off the exchange. While it sits there, the exchange holds the keys — not you.',
       "You have 0.05 BTC on BitExchange, on your phone. Let's move it into your own wallet, where only you hold the keys.",
@@ -522,8 +571,8 @@ const en = {
     ],
   },
 
-  // Lesson 6 — Sending Bitcoin (taught by the wallet-lessons mentor)
-  lesson6: {
+  // Lesson 7 — Sending Bitcoin (taught by the wallet-lessons mentor)
+  lesson7: {
     intro: [
       "Let's send Bitcoin from your hardware wallet. The wallet software prepares the transaction, and your hardware wallet signs and approves it.",
       "I'll give you my receive address so you can send me {amount} BTC. Let me show you how!",
@@ -562,129 +611,6 @@ const en = {
     ],
   },
 
-  // Lesson 7 — Store your recovery phrase safely (no device: Andy walks through scenes).
-  // Hidden for now (see src/lib/lessons.ts): its title and description live here instead
-  // of in `roadmap.titles` / `roadmap.descriptions` until it joins the roadmap.
-  lesson7: {
-    title: 'Store your recovery phrase',
-    description: 'Keep your 12 words safe from fire, flood and prying eyes.',
-    intro: [
-      'When you set up your hardware wallet, you wrote your 12 words on paper. This lesson is about what happens to that paper next.',
-      "Let's start with a scare.",
-    ],
-    opener: {
-      ask: "Your hardware wallet just fell in the sink, and it's dead. What do you still have?",
-      options: {
-        gone: 'Nothing. My bitcoin is gone',
-        phrase: 'My recovery phrase',
-      },
-      wrong: "Good news: it isn't gone. Your bitcoin was never on the device. It's on the blockchain. Try again.",
-      right: "Exactly. Buy a new device, type in your 12 words, and everything's back, just like when you recovered your wallet.",
-      after: "So the device is replaceable. The paper isn't. Those 12 words are your wallet, and they deserve better than a kitchen drawer.",
-      deviceAria: 'A broken hardware wallet in a puddle, next to a recovery phrase written on paper',
-      choicesAria: 'What do you still have?',
-    },
-    sort: {
-      intro: 'Your phrase can go wrong in two ways. Loss: it gets destroyed or you can\'t find it. Theft: someone else reads it. Sort each one.',
-      loss: 'Loss',
-      theft: 'Theft',
-      progress: '{current} of {total}',
-      binsAria: 'Sorted dangers',
-      cards: [
-        { text: 'A kitchen fire', why: "Loss. The paper's gone, and so is your only way back in." },
-        { text: 'A guest spots it on the fridge', why: 'Theft. A quick glance, or a quick photo, is all it takes.' },
-        { text: 'The cleaner throws it out', why: 'Loss. A scrap of paper with words on it looks a lot like rubbish.' },
-        { text: 'A photo of it syncs to the cloud', why: "Theft. Now it's on someone else's server, one hacked password away." },
-        { text: 'The ink fades after 10 years', why: 'Loss. Cheap ink and paper don\'t last as long as your savings should.' },
-        { text: "You move house and can't find it", why: "Loss. A backup you can't find is no backup at all." },
-      ],
-      wrong: 'Not quite. Ask yourself: is it destroyed, or could someone read it?',
-      done: 'Here\'s the trap: hiding it from thieves can make it easier to lose, and the other way round. A good spot handles both.',
-    },
-    spots: {
-      intro: "Here's a typical home. Tap a few places you might keep your phrase, and I'll tell you what I think.",
-      roomAria: 'A room with a desk, a fridge, a bookshelf, a safe and a window',
-      names: {
-        drawer: 'Desk drawer',
-        fridge: 'Fridge door',
-        book: 'Inside a book',
-        safe: 'Fireproof safe',
-        relative: "A relative's home",
-      },
-      verdicts: {
-        risky: 'Risky',
-        okay: 'Okay',
-        good: 'Good',
-      },
-      reactions: {
-        drawer: 'Right next to your hardware wallet? One burglar walks away with both. Keep them apart.',
-        fridge: 'Everyone who visits will see it. Never leave it on display.',
-        book: "Guests won't find it, so that's fine against theft. But books burn, and they get given away in a clear-out.",
-        safe: 'Good choice. Out of sight, and protected from fire and water. Bolt it down if you can.',
-        relative: 'Good for a second copy, with someone you trust. If your home burns down, this one survives.',
-      },
-      done: "There's no perfect spot. Keep it away from the device, out of sight, and safe from fire and water.",
-    },
-    metal: {
-      intro: "Even in a good spot, paper is fragile. Let's see how it holds up next to a metal backup.",
-      fire: 'A house fire can pass 600°C. Paper burns at around 230°C. A steel plate comes out with a little soot.',
-      flood: 'Now a flood. The ink runs and the paper falls apart. The metal just needs a wipe.',
-      stampIntro: 'Handy trick: every word on the list is unique by its first 4 letters, so metal backups only need those. Stamp these practice words. Never type your real phrase into anything.',
-      stampWrong: 'Just the first 4 letters of "{word}".',
-      stampDone: "Stamped. A real plate works the same way, letter by letter, and it'll outlast you.",
-      paperLabel: 'Paper',
-      plateLabel: 'Steel',
-      stampLabel: 'First 4 letters',
-      stampAria: 'First 4 letters of {word}',
-    },
-    copies: {
-      lines: [
-        "Last thing: one copy or two? One copy is easier to keep secret, but if it's lost, so is your bitcoin.",
-        "Two copies in two different places survive a fire or a flood. But it's twice the chance someone finds one.",
-        'For most people, two copies in two trusted places is the better trade. Worried about someone finding one? Passphrases fix that. You\'ll learn them in Going Deeper.',
-      ],
-      one: {
-        title: 'One copy',
-        plus: 'Only one place to find it',
-        minus: "Lose it and it's over",
-      },
-      two: {
-        title: 'Two copies, two places',
-        plus: 'Survives losing one',
-        minus: 'Two places to find one',
-      },
-    },
-    knowledgePrompts: ['Before you go, three quick questions.', 'Next one.', 'Last one.'],
-    questions: [
-      {
-        question: 'Is a password manager a safe place for your phrase?',
-        options: {
-          no: "No. It's online, and anything online can be hacked",
-          yes: "Yes. It's encrypted",
-          strong: 'Yes, with a strong master password',
-        },
-        correctLine: 'Right. Your 12 words should never touch anything connected to the internet.',
-      },
-      {
-        question: 'Where is the worst place to keep your backup?',
-        options: {
-          device: 'Right next to your hardware wallet',
-          safe: 'In a fireproof safe',
-          relative: "At a trusted relative's home",
-        },
-        correctLine: 'Right. Whoever finds both has everything they need.',
-      },
-      {
-        question: 'Should you split your 12 words between two places?',
-        options: {
-          no: 'No. Keep every copy complete',
-          yes: 'Yes. Then nobody finds all 12',
-        },
-        correctLine: "Right. Half a phrase is far easier to guess than you'd think, and lose either half and you're locked out yourself.",
-      },
-    ],
-  },
-
   // Tappable jargon in mentor lines. `phrase` is the term's exact wording in the
   // line it's attached to, in this locale, so each language finds its own words.
   terms: {
@@ -705,13 +631,13 @@ const en = {
       phrase: 'blockchain',
       body: ['A public record of where every bitcoin is, kept by thousands of computers worldwide.'],
     },
-    // Lesson 2, keystoreDetails[1].
+    // Lesson 3, keystoreDetails[1].
     privateKey: {
       title: 'Private key',
       phrase: 'private keys',
       body: ['A secret number that lets you spend your bitcoin. Whoever has it controls the coins.'],
     },
-    // Lesson 3, goReceive.
+    // Lesson 4, goReceive.
     address: {
       title: 'Receive address',
       phrase: 'receive address',
@@ -723,19 +649,19 @@ const en = {
       phrase: 'confirm',
       body: ["When your payment is added to the blockchain. After that, it can't be undone."],
     },
-    // Lesson 5, finished.
+    // Lesson 6, finished.
     networkFee: {
       title: 'Network fee',
       phrase: 'network fee',
       body: ['A small fee paid to the computers that add your payment to the blockchain.'],
     },
-    // Lesson 6, intro[0].
+    // Lesson 7, intro[0].
     signing: {
       title: 'Signing',
       phrase: 'signs',
       body: ['Your device uses your private key to prove the payment is from you. The key never leaves.'],
     },
-    // Lesson 6, txSent and txSentDevice.
+    // Lesson 7, txSent and txSentDevice.
     broadcast: {
       title: 'Broadcast',
       phrase: 'broadcast',

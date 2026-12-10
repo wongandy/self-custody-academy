@@ -39,9 +39,9 @@ function CustodyIllustration() {
   );
 }
 
-type Screen = 'home' | 'andy-intro' | 'path-selector' | 'roadmap' | 'scenario-1' | 'scenario-2' | 'scenario-3' | 'scenario-4' | 'scenario-5' | 'scenario-6' | 'store-recovery-phrase-test' | 'playground' | 'auth' | 'about' | 'contact' | 'donate';
+type Screen = 'home' | 'andy-intro' | 'path-selector' | 'roadmap' | 'scenario-1' | 'scenario-2' | 'scenario-3' | 'scenario-4' | 'scenario-5' | 'scenario-6' | 'scenario-7' | 'playground' | 'auth' | 'about' | 'contact' | 'donate';
 
-const SCENARIO_SCREENS: Screen[] = ['scenario-1', 'scenario-2', 'scenario-3', 'scenario-4', 'scenario-5', 'scenario-6'];
+const SCENARIO_SCREENS: Screen[] = ['scenario-1', 'scenario-2', 'scenario-3', 'scenario-4', 'scenario-5', 'scenario-6', 'scenario-7'];
 
 // Pages that have their own URL. Every other screen lives at "/".
 const SCREEN_PATHS: Partial<Record<Screen, string>> = {
@@ -52,8 +52,6 @@ const SCREEN_PATHS: Partial<Record<Screen, string>> = {
   about: '/about',
   contact: '/contact',
   donate: '/tip-jar',
-  // Hidden Lesson 7 (not on the roadmap yet): reachable only by typing the URL
-  'store-recovery-phrase-test': '/lessons/store-recovery-phrase-test',
   // TEMPORARY: device playground, reachable only by typing the URL
   playground: '/test',
 };
@@ -62,6 +60,8 @@ const SCREEN_PATHS: Partial<Record<Screen, string>> = {
 const PATH_ALIASES: Record<string, Screen> = {
   '/donate': 'donate',
   '/contact-us': 'contact',
+  // Lesson 2's review URL from before it joined the roadmap
+  '/lessons/store-recovery-phrase-test': 'scenario-2',
 };
 
 /** Real lessons (not the temporary playground): leaving one asks first and progress is loaded. */
@@ -94,8 +94,6 @@ function pageMeta(screen: Screen, t: Dictionary): PageMeta {
       return { path, title: t.home.footerDonate, description: t.donate.lead };
     case 'playground':
       return { path, title: 'Device playground', noindex: true };
-    case 'store-recovery-phrase-test':
-      return { path, title: `${fmt(t.roadmap.lessonLabel, { n: 7 })}: ${t.lesson7.title}`, noindex: true };
     default:
       if (isLessonScreen(screen)) {
         return {
@@ -371,10 +369,8 @@ function App() {
     setScreen('home');
   }, [signOut]);
 
-  // The hidden Lesson 7 isn't on the roadmap and saves no progress, but looks like a lesson.
-  const isHiddenLesson = screen === 'store-recovery-phrase-test';
   // The playground gets the lesson header and leave dialog too, though it isn't a lesson.
-  const isInScenario = isLessonScreen(screen) || isHiddenLesson || screen === 'playground';
+  const isInScenario = isLessonScreen(screen) || screen === 'playground';
 
   // Lessons don't save mid-way, so leaving one from the menu asks first, like the back arrow.
   const openFromAccountMenu = (target: Screen) => {
@@ -390,9 +386,7 @@ function App() {
   const headerLesson = isLessonScreen(screen) ? SCENARIO_SCREENS.indexOf(screen) + 1 : null;
   const headerLabel = headerLesson !== null
     ? { n: headerLesson, title: t.roadmap.titles[headerLesson - 1] }
-    : isHiddenLesson
-      ? { n: 7, title: t.lesson7.title }
-      : null;
+    : null;
   const showFooter = screen === 'home' || (screen === 'roadmap' && !showFinale) || screen === 'about' || screen === 'contact' || screen === 'donate';
 
   return (
@@ -589,42 +583,40 @@ function App() {
       )}
 
       {screen === 'scenario-2' && (
-        <ConnectScenario
+        <BackupScenario
           key={lessonRun}
-          completed={completedLessons.includes(2)}
           onComplete={() => handleScenarioComplete(2)}
         />
       )}
 
       {screen === 'scenario-3' && (
-        <ReceiveScenario
+        <ConnectScenario
           key={lessonRun}
-          onBack={goToRoadmap}
+          completed={completedLessons.includes(3)}
           onComplete={() => handleScenarioComplete(3)}
         />
       )}
 
       {screen === 'scenario-4' && (
-        <RecoverScenario
+        <ReceiveScenario
           key={lessonRun}
-          completed={completedLessons.includes(4)}
-          onClose={goToRoadmap}
-          onComplete={() => handleScenarioComplete(4)}
           onBack={goToRoadmap}
+          onComplete={() => handleScenarioComplete(4)}
         />
       )}
 
       {screen === 'scenario-5' && (
-        <WithdrawScenario
+        <RecoverScenario
           key={lessonRun}
           completed={completedLessons.includes(5)}
-          onBack={goToRoadmap}
+          onClose={goToRoadmap}
           onComplete={() => handleScenarioComplete(5)}
+          onBack={goToRoadmap}
         />
       )}
 
       {screen === 'scenario-6' && (
-        <SendScenario
+        <WithdrawScenario
           key={lessonRun}
           completed={completedLessons.includes(6)}
           onBack={goToRoadmap}
@@ -632,11 +624,12 @@ function App() {
         />
       )}
 
-      {/* Hidden Lesson 7: finishing it saves nothing and just returns to the roadmap. */}
-      {screen === 'store-recovery-phrase-test' && (
-        <BackupScenario
+      {screen === 'scenario-7' && (
+        <SendScenario
           key={lessonRun}
-          onComplete={goToRoadmap}
+          completed={completedLessons.includes(7)}
+          onBack={goToRoadmap}
+          onComplete={() => handleScenarioComplete(7)}
         />
       )}
 

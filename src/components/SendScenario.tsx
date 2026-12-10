@@ -58,7 +58,7 @@ type SendStage =
 
 const CONTINUE_STAGES = new Set<SendStage>(['intro', 'explain-fees', 'finished']);
 
-// Answer key for the check-in; the wording is `lesson6.questions`, in this order.
+// Answer key for the check-in; the wording is `lesson7.questions`, in this order.
 const KNOWLEDGE_QUESTIONS: KnowledgeQuestion[] = [
   { optionIds: ['verify', 'backup', 'speed'], correctId: 'verify' },
 ];
@@ -81,8 +81,8 @@ const FEE_OPTIONS: FeeOption[] = [
   { id: 'high', label: 'High', rate: '18 sats/vB', fee: '0.00001080' },
 ];
 
-// The mentor's lines live in the dictionary (`lesson6`); every locale has the same list lengths.
-const INTRO_COUNT = en.lesson6.intro.length;
+// The mentor's lines live in the dictionary (`lesson7`); every locale has the same list lengths.
+const INTRO_COUNT = en.lesson7.intro.length;
 
 // Amounts are worked out in satoshis so the fee isn't lost to floating-point rounding.
 // Form fields show all 8 decimals; the transaction list uses the wallet's format.
@@ -130,9 +130,9 @@ function useTypewriter(text: string, speed = 6, resetKey = '') {
 
 export default function SendScenario({ onComplete }: SendScenarioProps) {
   const { t } = useI18n();
-  // Same title bar as lesson 2: the wallet name the learner chose there
+  // Same title bar as lesson 3: the wallet name the learner chose there
   const [windowTitle] = useState(() => walletWindowTitle('Cairn', getWalletName()));
-  const l6 = t.lesson6;
+  const l6 = t.lesson7;
   const [stage, setStage] = useState<SendStage>('intro');
   const [introStep, setIntroStep] = useState(0);
   const [nudgeActive, setNudgeActive] = useState(false);
@@ -148,9 +148,9 @@ export default function SendScenario({ onComplete }: SendScenarioProps) {
   const [sendRequest, setSendRequest] = useState(false);
   const [sent, setSent] = useState(false);
   // The sent payment appears in Transactions a moment after the tab opens, so it
-  // slides in like the incoming payment in Lesson 3.
+  // slides in like the incoming payment in Lesson 4.
   const [txShown, setTxShown] = useState(false);
-  // The wallet as Lessons 3 and 5 left it, with the dates and amounts they saved.
+  // The wallet as Lessons 4 and 6 left it, with the dates and amounts they saved.
   const [history] = useState(() => resolveLedger('send').slice(0, -1));
   const walletBalanceSats = history[history.length - 1]?.balance_sats ?? 0;
   const walletBalance = formatWalletBtc(walletBalanceSats);
@@ -253,7 +253,7 @@ export default function SendScenario({ onComplete }: SendScenarioProps) {
           : stage;
   const { displayed, done, skip } = useTypewriter(message, 6, bubbleKey);
   // Tappable term (TermPopup) for the line being shown, once it has finished typing.
-  const lineTerm = termForLine(message, [[t.lesson6.intro[0], t.terms.signing], [t.lesson6.txSent, t.terms.broadcast], [t.lesson6.txSentDevice, t.terms.broadcast]]);
+  const lineTerm = termForLine(message, [[t.lesson7.intro[0], t.terms.signing], [t.lesson7.txSent, t.terms.broadcast], [t.lesson7.txSentDevice, t.terms.broadcast]]);
 
   const spotlight = stage === 'intro';
   useLaptopCableAlign(laptopBodyRef, !spotlight);

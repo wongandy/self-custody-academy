@@ -42,7 +42,7 @@ type WithdrawScenarioProps = {
 const AVAILABLE_BALANCE = 0.05;
 const NETWORK_FEE = 0.00002;
 
-// The next receive address of the same public BIP84 test wallet Lesson 3 uses
+// The next receive address of the same public BIP84 test wallet Lesson 4 uses
 // (m/84'/0'/0'/0/1): Cairn hands out a fresh address for every payment, and
 // it belongs to no real person.
 const WITHDRAW_ADDRESS = STORY_ADDRESSES.withdraw;
@@ -72,8 +72,8 @@ const EXPLAIN_NUDGE_MS = 4500;
 
 type NudgeKind = 'generic' | 'type-instead' | 'verify-reject';
 
-// The mentor's lines live in the dictionary (`lesson5`); every locale has the same list lengths.
-const INTRO_COUNT = en.lesson5.intro.length;
+// The mentor's lines live in the dictionary (`lesson7`); every locale has the same list lengths.
+const INTRO_COUNT = en.lesson6.intro.length;
 
 type MentorStage =
   | 'intro'
@@ -96,7 +96,7 @@ const CONTINUE_STAGES = new Set<MentorStage>(['intro', 'fresh-address', 'scanned
 // phone they may flip between them freely.
 const COMPARE_STAGES = new Set<MentorStage>(['compare-check', 'scanned']);
 
-// Answer key for the check-in; the wording is `lesson5.questions`, in this order.
+// Answer key for the check-in; the wording is `lesson7.questions`, in this order.
 const KNOWLEDGE_QUESTIONS: KnowledgeQuestion[] = [
   { optionIds: ['fee', 'typo', 'faster'], correctId: 'typo' },
 ];
@@ -182,9 +182,9 @@ function SplitAddress({ address }: { address: string }) {
 
 function WithdrawMentorScene({ onFinish }: { onFinish: () => void }) {
   const { t } = useI18n();
-  // Same title bar as lesson 2: the wallet name the learner chose there
+  // Same title bar as lesson 3: the wallet name the learner chose there
   const [windowTitle] = useState(() => walletWindowTitle('Cairn', getWalletName()));
-  const l5 = t.lesson5;
+  const l5 = t.lesson6;
   const sandbox = useSandbox();
   const [stage, setStage] = useState<MentorStage>('intro');
   const [introStep, setIntroStep] = useState(0);
@@ -304,7 +304,7 @@ function WithdrawMentorScene({ onFinish }: { onFinish: () => void }) {
             : stage;
   const { displayed, done, skip } = useTypewriter(message, 6, bubbleKey);
   // Tappable term (TermPopup) for the line being shown, once it has finished typing.
-  const lineTerm = termForLine(message, [[t.lesson5.waiting, t.terms.confirm], [t.lesson5.finished, t.terms.networkFee]]);
+  const lineTerm = termForLine(message, [[t.lesson6.waiting, t.terms.confirm], [t.lesson6.finished, t.terms.networkFee]]);
 
   const spotlight = stage === 'intro';
   useLaptopCableAlign(laptopBodyRef, !spotlight);
@@ -610,8 +610,8 @@ function WithdrawMentorScene({ onFinish }: { onFinish: () => void }) {
     }
   }, [spotlight]);
 
-  // Lesson 3 left 0.1 BTC in the wallet; the withdrawal arrives on top of it.
-  // Lesson 3's saved payment, then the withdrawal saved when the learner confirmed it.
+  // Lesson 4 left 0.1 BTC in the wallet; the withdrawal arrives on top of it.
+  // Lesson 4's saved payment, then the withdrawal saved when the learner confirmed it.
   const ledger = resolveLedger('withdraw');
   const shown = txArrived ? ledger : ledger.slice(0, -1);
   const balance = formatBtc(shown[shown.length - 1]?.balance_sats ?? 0);

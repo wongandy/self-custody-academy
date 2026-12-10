@@ -12,6 +12,7 @@ import lesson3Art from '@/components/roadmap/lesson-3.webp';
 import lesson4Art from '@/components/roadmap/lesson-4.webp';
 import lesson5Art from '@/components/roadmap/lesson-5.webp';
 import lesson6Art from '@/components/roadmap/lesson-6.webp';
+import lesson7Art from '@/components/roadmap/lesson-7.webp';
 
 const S = {
   fill: 'var(--art-fill)',
@@ -166,7 +167,7 @@ function SendArt() {
   );
 }
 
-/** Placeholder until a painted lesson-7.webp exists: a stamped steel backup plate and a shield. */
+/** Fallback for Lesson 2 (the painted lesson-2.webp is used): a backup plate and a shield. */
 function StoreArt() {
   const rows = [0, 1, 2, 3];
   return (
@@ -186,7 +187,7 @@ function StoreArt() {
   );
 }
 
-const ART = [SetUpArt, ConnectArt, ReceiveArt, RecoverArt, WithdrawArt, SendArt, StoreArt];
+const ART = [SetUpArt, StoreArt, ConnectArt, ReceiveArt, RecoverArt, WithdrawArt, SendArt];
 
 // Painted illustrations replace the SVG for these lessons. Each is a square image with the
 // art on a cream circle; CSS crops it to that circle so it sits on the card's themed panel.
@@ -197,6 +198,7 @@ const IMAGES: Record<number, string> = {
   4: lesson4Art,
   5: lesson5Art,
   6: lesson6Art,
+  7: lesson7Art,
 };
 
 export default function LessonArt({ n }: { n: number }) {

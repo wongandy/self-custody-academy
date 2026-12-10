@@ -78,7 +78,7 @@ const FEE_OPTIONS = [
   { id: 'medium', label: 'Medium', rate: '8 sats/vB', fee: '0.00000480' },
   { id: 'high', label: 'High', rate: '18 sats/vB', fee: '0.00001080' },
 ] as const;
-// The wallet as Lesson 5 leaves it, with the dates and amounts the learner's lessons saved.
+// The wallet as Lesson 6 leaves it, with the dates and amounts the learner's lessons saved.
 const ledger = () => resolveLedger('withdraw');
 const walletBalance = () => { const l = ledger(); return formatBtc(l[l.length - 1].balance_sats); };
 const transactions = () => ledger().map(toTxRow).reverse();
@@ -130,7 +130,7 @@ function useIsMobile() {
   return isMobile;
 }
 
-/* ── Phone: BitExchange withdraw flow (Lesson 5) ── */
+/* ── Phone: BitExchange withdraw flow (Lesson 6) ── */
 
 function ExchangePhone() {
   const [screen, setScreen] = useState<PhoneScreen>('form');

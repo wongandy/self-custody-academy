@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { ArrowRight, Check, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { fmt, useI18n } from '@/lib/i18n';
 import { LESSONS, firstUnfinished, lessonPath } from '@/lib/lessons';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { inAppClick } from '@/lib/links';
 import LessonArt from '@/components/roadmap/LessonArt';
 
@@ -28,18 +29,6 @@ const ROW_QUERY = '(min-width: 1100px)';
 const CARDS_PER_ROW = 6;
 // The progress bar (and its thin copy under the header) is switched off for now; it may come back.
 const SHOW_PROGRESS_BAR = false;
-
-function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mql = window.matchMedia(query);
-    const onChange = () => setMatches(mql.matches);
-    onChange();
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, [query]);
-  return matches;
-}
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
