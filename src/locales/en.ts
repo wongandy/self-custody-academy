@@ -58,6 +58,15 @@ const en = {
     continueLesson: 'Continue Lesson {n}',
     language: 'Language',
   },
+  // 404 page (dist/404.html). Static: shown by Netlify for unknown URLs, no app.
+  notFound: {
+    pageTitle: 'Page not found',
+    title: '404',
+    eyebrow: 'Page not found',
+    lead: "That page doesn't exist. It may have moved, or the link may have a typo.",
+    home: 'Go to home page',
+    lessons: 'See all lessons',
+  },
   home: {
     illustrationAria: 'Bitcoin self-custody illustration',
     titleBefore: 'The most fun way to master ',

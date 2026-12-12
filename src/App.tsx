@@ -25,10 +25,10 @@ import { applyTheme, getStoredTheme, type Theme } from '@/lib/theme';
 import { fmt, useI18n } from '@/lib/i18n';
 import { clearStoredMnemonic } from '@/lib/walletSession';
 import { clearLedger, syncLedger } from '@/lib/walletLedger';
-import { LESSONS, lessonPath } from '@/lib/lessons';
+import { LESSONS } from '@/lib/lessons';
 import { inAppClick } from '@/lib/links';
-import { applyPageMeta, type PageMeta } from '@/lib/pageMeta';
-import type { Dictionary } from '@/locales/en';
+import { applyPageMeta } from '@/lib/pageMeta';
+import { isLessonScreen, PATH_ALIASES, pageMeta, SCENARIO_SCREENS, SCREEN_PATHS, screenFromPath, type Screen } from '@/lib/routes';
 
 function CustodyIllustration() {
   const { t } = useI18n();
@@ -37,73 +37,6 @@ function CustodyIllustration() {
       <img src={heroImage} alt="" className="illustration-image" />
     </div>
   );
-}
-
-type Screen = 'home' | 'andy-intro' | 'path-selector' | 'roadmap' | 'scenario-1' | 'scenario-2' | 'scenario-3' | 'scenario-4' | 'scenario-5' | 'scenario-6' | 'scenario-7' | 'playground' | 'auth' | 'about' | 'contact' | 'donate';
-
-const SCENARIO_SCREENS: Screen[] = ['scenario-1', 'scenario-2', 'scenario-3', 'scenario-4', 'scenario-5', 'scenario-6', 'scenario-7'];
-
-// Pages that have their own URL. Every other screen lives at "/".
-const SCREEN_PATHS: Partial<Record<Screen, string>> = {
-  'andy-intro': '/get-started',
-  'path-selector': '/choose-your-journey',
-  roadmap: '/roadmap',
-  ...Object.fromEntries(LESSONS.map((lesson) => [`scenario-${lesson.number}`, lessonPath(lesson)])),
-  about: '/about',
-  contact: '/contact',
-  donate: '/tip-jar',
-  // TEMPORARY: device playground, reachable only by typing the URL
-  playground: '/test',
-};
-
-// Old URLs that still open their page (the address bar then shows the new one).
-const PATH_ALIASES: Record<string, Screen> = {
-  '/donate': 'donate',
-  '/contact-us': 'contact',
-  // Lesson 2's review URL from before it joined the roadmap
-  '/lessons/store-recovery-phrase-test': 'scenario-2',
-};
-
-/** Real lessons (not the temporary playground): leaving one asks first and progress is loaded. */
-function isLessonScreen(screen: Screen): boolean {
-  return SCENARIO_SCREENS.includes(screen);
-}
-
-function screenFromPath(pathname: string): Screen | null {
-  const path = pathname.replace(/\/+$/, '') || '/';
-  const match = Object.entries(SCREEN_PATHS).find(([, p]) => p === path);
-  return match ? (match[0] as Screen) : PATH_ALIASES[path] ?? null;
-}
-
-/** Title and description for each page's <head>; pages without their own URL get the home page's. */
-function pageMeta(screen: Screen, t: Dictionary): PageMeta {
-  const path = SCREEN_PATHS[screen] ?? '/';
-  const lessonNumber = SCENARIO_SCREENS.indexOf(screen) + 1;
-  switch (screen) {
-    case 'andy-intro':
-      return { path, title: t.home.getStarted, description: t.andyIntro.lines[0] };
-    case 'path-selector':
-      return { path, title: t.pathSelector.title, description: t.pathSelector.subtitle };
-    case 'roadmap':
-      return { path, title: t.roadmap.label, description: t.pathSelector.fundamentalsDesc };
-    case 'about':
-      return { path, title: t.home.footerAbout, description: t.about.intro.join(' ') };
-    case 'contact':
-      return { path, title: t.home.footerContact, description: t.contact.intro };
-    case 'donate':
-      return { path, title: t.home.footerDonate, description: t.donate.lead };
-    case 'playground':
-      return { path, title: 'Device playground', noindex: true };
-    default:
-      if (isLessonScreen(screen)) {
-        return {
-          path,
-          title: `${fmt(t.roadmap.lessonLabel, { n: lessonNumber })}: ${t.roadmap.titles[lessonNumber - 1]}`,
-          description: t.roadmap.descriptions[lessonNumber - 1],
-        };
-      }
-      return { path: '/' };
-  }
 }
 
 function App() {

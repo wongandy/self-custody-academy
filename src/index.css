@@ -12929,3 +12929,153 @@ html.theme-light {
     animation: none;
   }
 }
+
+/* ── Static page text (scripts/prerender.mjs) ──
+   What each URL shows before the app's JavaScript runs, and what search engines read.
+   The app replaces it on start, so this only needs to be readable. */
+.static-page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  line-height: 1.6;
+}
+
+/* Visitors with JavaScript see the app, not this text: it stays hidden until the app
+   replaces it, as before pages had static text. If the app hasn't started after 4s
+   (a script failed or the network is very slow), the text appears so the page isn't blank.
+   The 404 page has no app, so it has no .static-page-preload and always shows. */
+.has-js .static-page-preload {
+  visibility: hidden;
+  animation: static-page-reveal 0s 4s forwards;
+}
+
+@keyframes static-page-reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+.static-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.static-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.static-brand {
+  font-weight: 800;
+}
+
+.static-page h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin: 0 0 1rem;
+}
+
+.static-page h2 {
+  font-size: 1.25rem;
+  margin: 2rem 0 0.5rem;
+}
+
+.static-page main a,
+.static-footer a {
+  color: #f7931a;
+  text-decoration: underline;
+}
+
+.static-page main p {
+  margin: 0 0 0.75rem;
+}
+
+.static-lessons p {
+  margin: 0.25rem 0 0.75rem;
+  opacity: 0.8;
+}
+
+.static-page blockquote {
+  margin: 1.5rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid #f7931a;
+  font-style: italic;
+}
+
+.static-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.static-footer {
+  margin-top: 3rem;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+/* ── 404 page (dist/404.html, written by scripts/prerender.mjs) ──
+   Static, no app: uses the app shell's header/footer and theme variables, so it
+   matches the site in dark and light. Everything centred in the page. */
+.not-found {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(100% - 48px, 640px);
+  margin: 0 auto;
+  padding: 64px 0 80px;
+  text-align: center;
+  animation: character-fade-in 420ms ease;
+}
+
+.not-found-title {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(88px, 16vw, 168px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.not-found-eyebrow {
+  margin: 12px 0 0;
+  color: var(--gold-light);
+  font-family: 'DM Mono', 'Noto Sans Thai', monospace;
+  font-size: clamp(15px, 1.8vw, 20px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.not-found-lead {
+  max-width: 440px;
+  margin: 22px auto 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.not-found-actions {
+  width: 100%;
+  max-width: 440px;
+  margin: 36px auto 0;
+}
+
+@media (max-width: 760px) {
+  .not-found {
+    width: min(100% - 40px, 520px);
+    padding: 40px 0 56px;
+  }
+
+  .not-found-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
