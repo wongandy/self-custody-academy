@@ -31,16 +31,26 @@ function meta(attr: 'name' | 'property', key: string) {
   });
 }
 
+export type HeadTags = { title: string; description: string; url: string; noindex: boolean };
+
+/** The <head> values for a page. `defaults` are the home page's, from index.html. */
+export function headTags({ title, description, path, noindex }: PageMeta, defaults: { title: string; description: string }): HeadTags {
+  return {
+    title: title ? `${title} · ${SITE_NAME}` : defaults.title,
+    description: description ?? defaults.description,
+    url: `${SITE_ORIGIN}${path}`,
+    noindex: Boolean(noindex),
+  };
+}
+
 let defaults: { title: string; description: string } | null = null;
 
-export function applyPageMeta({ title, description, path, noindex }: PageMeta) {
+export function applyPageMeta(page: PageMeta) {
   defaults ??= {
     title: document.title,
     description: meta('name', 'description').getAttribute('content') ?? '',
   };
-  const fullTitle = title ? `${title} · ${SITE_NAME}` : defaults.title;
-  const desc = description ?? defaults.description;
-  const url = `${SITE_ORIGIN}${path}`;
+  const { title: fullTitle, description: desc, url, noindex } = headTags(page, defaults);
 
   document.title = fullTitle;
   meta('name', 'description').setAttribute('content', desc);

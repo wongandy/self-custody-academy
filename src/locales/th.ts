@@ -53,6 +53,15 @@ const th: Dictionary = {
     continueLesson: 'เรียนต่อบทที่ {n}',
     language: 'ภาษา',
   },
+  // 404 page (dist/404.html). Static: shown by Netlify for unknown URLs, no app.
+  notFound: {
+    pageTitle: 'ไม่พบหน้านี้',
+    title: '404',
+    eyebrow: 'ไม่พบหน้านี้',
+    lead: 'ไม่มีหน้านี้อยู่ อาจถูกย้ายไปแล้ว หรือลิงก์อาจพิมพ์ผิด',
+    home: 'กลับหน้าแรก',
+    lessons: 'ดูบทเรียนทั้งหมด',
+  },
   home: {
     illustrationAria: 'ภาพประกอบการเก็บรักษาบิตคอยน์ด้วยตัวเอง',
     titleBefore: 'วิธีที่สนุกที่สุดในการเรียนรู้',

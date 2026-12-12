@@ -1,1 +1,10 @@
-/*  /index.html  200
+# Every public page is a real HTML file in dist/ (scripts/prerender.mjs writes them), so
+# there is no catch-all: unknown URLs get dist/404.html with a real 404 status.
+
+# Old URLs, moved permanently
+/donate                                /tip-jar                         301
+/contact-us                            /contact                         301
+/lessons/store-recovery-phrase-test    /lessons/store-recovery-phrase   301
+
+# TEMPORARY: the device playground has no static page; the app draws it (and marks it noindex)
+/test                                  /index.html                      200

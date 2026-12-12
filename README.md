@@ -6,7 +6,7 @@
 
 ---
 
-## Key features
+## Key features  
 
 * **Interactive Hardware & Software Simulations:** Hands-on guided lessons simulating hardware signers, mobile exchanges, and desktop coordinators.
 * **Guided Character-Led Learning:** Step-by-step interactive walk-throughs led by character guides.
