@@ -33,3 +33,9 @@ bin/
 # Supabase CLI local state
 supabase/.branches/
 supabase/.temp/
+
+#dev
+notes.txt
+
+# Local Claude skills
+.claude/skills/
