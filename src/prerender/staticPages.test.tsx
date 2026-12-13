@@ -4,12 +4,23 @@ import { describe, expect, it } from 'vitest';
 import en from '@/locales/en';
 import th from '@/locales/th';
 import { headTags } from '@/lib/pageMeta';
+import { SCREEN_PATHS } from '@/lib/routes';
 import { staticPages } from './staticPages';
 
 const defaults = { title: 'Home title', description: 'Home description' };
 const pages = staticPages();
 
 describe('static pages', () => {
+  it('has a _redirects fallback for every page, in case a build ships without the page files', () => {
+    const redirects = readFileSync(resolve(__dirname, '../../public/_redirects'), 'utf8');
+    const fallbacks = redirects
+      .split('\n')
+      .map((line) => line.trim().split(/\s+/))
+      .filter(([from, to, status]) => from?.startsWith('/') && to === '/index.html' && status === '200')
+      .map(([from]) => from);
+    expect(new Set(fallbacks)).toEqual(new Set(Object.values(SCREEN_PATHS)));
+  });
+
   it('writes one page per sitemap URL, each with its own canonical', () => {
     const xml = readFileSync(resolve(__dirname, '../../public/sitemap.xml'), 'utf8');
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
