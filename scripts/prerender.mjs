@@ -1,4 +1,4 @@
-// Runs after `vite build`: writes one HTML file per public page into dist/, each with
+// Runs at the end of `vite build` (see prerenderPages in vite.config.ts): writes one HTML file per public page into dist/, each with
 // its own <title>, description, canonical URL and real page text (see
 // src/prerender/staticPages.tsx). Without this every URL served the same empty
 // index.html whose canonical pointed at the home page, so search engines treated
