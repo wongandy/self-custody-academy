@@ -8,3 +8,21 @@
 
 # TEMPORARY: the device playground has no static page; the app draws it (and marks it noindex)
 /test                                  /index.html                      200
+
+# Safety net: if a build ever ships without the page files, these pages still open
+# in the app instead of a 404. Netlify only uses a rule like these when no file matches
+# the URL, so while about.html etc. exist they are ignored. Keep in step with
+# SCREEN_PATHS in src/lib/routes.ts (a test checks this).
+/get-started                           /index.html                      200
+/choose-your-journey                   /index.html                      200
+/roadmap                               /index.html                      200
+/lessons/set-up-hardware-wallet        /index.html                      200
+/lessons/store-recovery-phrase         /index.html                      200
+/lessons/connect-wallet-software       /index.html                      200
+/lessons/receive-bitcoin               /index.html                      200
+/lessons/recover-hardware-wallet       /index.html                      200
+/lessons/withdraw-from-exchange        /index.html                      200
+/lessons/send-bitcoin                  /index.html                      200
+/about                                 /index.html                      200
+/contact                               /index.html                      200
+/tip-jar                               /index.html                      200

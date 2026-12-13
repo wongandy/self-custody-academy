@@ -1,7 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
-import { execFileSync } from 'node:child_process';
 
 /**
  * The home page's hero picture is imported from the app's JS, so on its own the
@@ -41,10 +40,9 @@ function prerenderPages(): Plugin {
     closeBundle: {
       sequential: true,
       order: 'post',
-      handler() {
-        execFileSync(process.execPath, [fileURLToPath(new URL('./scripts/prerender.mjs', import.meta.url))], {
-          stdio: 'inherit',
-        });
+      async handler() {
+        const { prerender } = await import('./scripts/prerender.mjs');
+        await prerender();
       },
     },
   };
