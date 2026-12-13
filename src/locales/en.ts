@@ -67,6 +67,53 @@ const en = {
     home: 'Go to home page',
     lessons: 'See all lessons',
   },
+  // Only for the browser tab, search results and link previews; never shown on the page.
+  // Written around what people search for. Keep titles under ~37 characters: the tab adds
+  // " · Self-Custody Academy", and Google cuts titles at about 60.
+  seo: {
+    getStarted: {
+      title: 'Start Learning Bitcoin Self-Custody',
+      description: "Meet Andy, your guide to Bitcoin self-custody, and practice with a simulated hardware wallet and wallet app. Everything is simulated, so there's zero risk.",
+    },
+    chooseYourJourney: {
+      title: 'Bitcoin Self-Custody Learning Paths',
+      description: "Choose your path: start with essential self-custody skills, like setting up a hardware wallet and backing up your seed phrase, then go further when ready.",
+    },
+    roadmap: {
+      title: 'Bitcoin Self-Custody Course: 7 Lessons',
+      description: 'Seven free, hands-on Bitcoin self-custody lessons: set up a hardware wallet, store your seed phrase, receive, send and withdraw bitcoin, and recover a wallet.',
+    },
+    lessons: [
+      {
+        title: 'How to Set Up a Hardware Wallet',
+        description: 'Learn how to set up a Bitcoin hardware wallet step by step: initialize the device and write down your recovery phrase. A free, risk-free simulation.',
+      },
+      {
+        title: 'How to Store Your Seed Phrase Safely',
+        description: 'How to store your Bitcoin seed phrase (recovery phrase) safely: keep your 12 words on paper, safe from fire, flood and prying eyes. A free interactive lesson.',
+      },
+      {
+        title: 'Connect a Hardware Wallet to an App',
+        description: 'Learn how to connect your hardware wallet to wallet software to see your Bitcoin balance, history and payments. Practice in a free, risk-free simulation.',
+      },
+      {
+        title: 'How to Receive Bitcoin Safely',
+        description: 'Learn how to receive bitcoin to your hardware wallet: create a receive address, check it on the device and get your first payment. A free, risk-free simulation.',
+      },
+      {
+        title: 'How to Recover a Hardware Wallet',
+        description: 'Lost, stolen or broken hardware wallet? Learn how to restore your Bitcoin wallet from your recovery phrase on a new device. Practice in a risk-free simulation.',
+      },
+      {
+        title: 'Withdraw Bitcoin from an Exchange',
+        description: 'Not your keys, not your coins. Learn how to withdraw bitcoin from an exchange to your own hardware wallet, step by step, in a free, risk-free simulation.',
+      },
+      {
+        title: 'Send Bitcoin from a Hardware Wallet',
+        description: 'Learn to send bitcoin from your hardware wallet: prepare the transaction in your wallet app, check the details and sign it on the device. Risk-free simulation.',
+      },
+    ],
+  },
   home: {
     illustrationAria: 'Bitcoin self-custody illustration',
     titleBefore: 'The most fun way to master ',

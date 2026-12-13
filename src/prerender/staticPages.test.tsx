@@ -11,6 +11,39 @@ const defaults = { title: 'Home title', description: 'Home description' };
 const pages = staticPages();
 
 describe('static pages', () => {
+  it('gives every indexable page structured data, and the 404 page none', () => {
+    for (const page of pages) {
+      if (page.meta.noindex) expect(page.jsonLd).toBeUndefined();
+      else expect(page.jsonLd).toMatchObject({ '@context': 'https://schema.org' });
+    }
+  });
+
+  it("describes a lesson as part of the course, with breadcrumbs back to the roadmap", () => {
+    const lesson = pages.find((p) => p.meta.path === '/lessons/receive-bitcoin')!;
+    const [resource, crumbs] = (lesson.jsonLd as { '@graph': Record<string, unknown>[] })['@graph'];
+    expect(resource).toMatchObject({
+      '@type': 'LearningResource',
+      name: en.seo.lessons[3].title,
+      url: 'https://selfcustody.academy/lessons/receive-bitcoin',
+      isPartOf: { '@type': 'Course', url: 'https://selfcustody.academy/roadmap' },
+    });
+    expect((crumbs.itemListElement as { item: string }[]).map((c) => c.item)).toEqual([
+      'https://selfcustody.academy/',
+      'https://selfcustody.academy/roadmap',
+      'https://selfcustody.academy/lessons/receive-bitcoin',
+    ]);
+  });
+
+  it('keeps search titles short enough not to be cut off, in both languages', () => {
+    const { seo } = en;
+    for (const { title, description } of [seo.getStarted, seo.chooseYourJourney, seo.roadmap, ...seo.lessons]) {
+      // The tab adds " · Self-Custody Academy" (23 characters); Google shows about 60.
+      expect(title.length + 23, title).toBeLessThanOrEqual(62);
+      expect(description.length, description).toBeLessThanOrEqual(160);
+    }
+    expect(th.seo.lessons).toHaveLength(en.seo.lessons.length);
+  });
+
   it('has a _redirects fallback for every page, in case a build ships without the page files', () => {
     const redirects = readFileSync(resolve(__dirname, '../../public/_redirects'), 'utf8');
     const fallbacks = redirects
