@@ -1,7 +1,6 @@
 // Which screens have their own URL, and the <head> tags each one gets.
 // Shared by the app and by the build step that writes a static HTML file per page
 // (scripts/prerender.ts), so both always agree. Keep this free of browser APIs.
-import { fmt } from '@/lib/i18n';
 import { LESSONS, lessonPath } from '@/lib/lessons';
 import type { PageMeta } from '@/lib/pageMeta';
 import type { Dictionary } from '@/locales/en';
@@ -48,11 +47,11 @@ export function pageMeta(screen: Screen, t: Dictionary): PageMeta {
   const lessonNumber = SCENARIO_SCREENS.indexOf(screen) + 1;
   switch (screen) {
     case 'andy-intro':
-      return { path, title: t.home.getStarted, description: t.andyIntro.lines[0] };
+      return { path, ...t.seo.getStarted };
     case 'path-selector':
-      return { path, title: t.pathSelector.title, description: t.pathSelector.subtitle };
+      return { path, ...t.seo.chooseYourJourney };
     case 'roadmap':
-      return { path, title: t.roadmap.label, description: t.pathSelector.fundamentalsDesc };
+      return { path, ...t.seo.roadmap };
     case 'about':
       return { path, title: t.home.footerAbout, description: t.about.intro.join(' ') };
     case 'contact':
@@ -63,11 +62,7 @@ export function pageMeta(screen: Screen, t: Dictionary): PageMeta {
       return { path, title: 'Device playground', noindex: true };
     default:
       if (isLessonScreen(screen)) {
-        return {
-          path,
-          title: `${fmt(t.roadmap.lessonLabel, { n: lessonNumber })}: ${t.roadmap.titles[lessonNumber - 1]}`,
-          description: t.roadmap.descriptions[lessonNumber - 1],
-        };
+        return { path, ...t.seo.lessons[lessonNumber - 1] };
       }
       return { path: '/' };
   }

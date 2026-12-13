@@ -109,7 +109,7 @@ describe('pages with their own URL', () => {
     window.history.replaceState(null, '', '/lessons/store-recovery-phrase-test');
     const { unmount } = renderApp();
     expect(window.location.pathname).toBe('/lessons/store-recovery-phrase');
-    expect(document.title).toContain(en.roadmap.titles[1]);
+    expect(document.title).toContain(en.seo.lessons[1].title);
     unmount();
 
     window.history.replaceState(null, '', '/test');
@@ -174,8 +174,8 @@ describe('search engine tags', () => {
   it("gives a lesson its own title, description and canonical URL", () => {
     window.history.replaceState(null, '', '/lessons/receive-bitcoin');
     renderApp();
-    expect(document.title).toBe(`Lesson 4: ${en.roadmap.titles[3]} · Self-Custody Academy`);
-    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(en.roadmap.descriptions[3]);
+    expect(document.title).toBe(`${en.seo.lessons[3].title} · Self-Custody Academy`);
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(en.seo.lessons[3].description);
     expect(canonical()).toBe('https://selfcustody.academy/lessons/receive-bitcoin');
   });
 

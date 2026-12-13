@@ -80,7 +80,13 @@ export async function prerender() {
         html = replaceOnce(html, canonical, `<link rel="canonical" href="${escapeAttr(head.url)}" />`, 'canonical link');
       }
 
-      html = replaceOnce(html, /<div id="root"><\/div>/, `<div id="root">${page.body}</div>`, '#root');
+      if (page.jsonLd) {
+        // Escape "<" so the data can never close the script tag early.
+        const json = JSON.stringify(page.jsonLd).replace(/</g, '\\u003c');
+        html = replaceOnce(html, /<\/head>/, `    <script type="application/ld+json">${json}</script>\n  </head>`, '</head>');
+      }
+
+    html = replaceOnce(html, /<div id="root"><\/div>/, `<div id="root">${page.body}</div>`, '#root');
 
       const out = resolve(dist, page.file);
       mkdirSync(dirname(out), { recursive: true });

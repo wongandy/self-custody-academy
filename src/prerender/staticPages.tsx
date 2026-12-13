@@ -15,6 +15,7 @@ import { LESSONS, lessonPath } from '@/lib/lessons';
 import { SITE_NAME, type PageMeta } from '@/lib/pageMeta';
 import { pageMeta, SCREEN_PATHS, type Screen } from '@/lib/routes';
 import { CODE_ORANGE_URL } from '@/components/InfoPages';
+import { homeJsonLd, lessonJsonLd, roadmapJsonLd, simplePageJsonLd, type JsonLd } from './structuredData';
 
 const t = en;
 const DICTIONARIES: Record<Locale, Dictionary> = { en, th };
@@ -428,10 +429,12 @@ export type StaticPage = {
   meta: PageMeta;
   /** Markup for inside #root. */
   body: string;
+  /** Structured data for <head> (see structuredData.ts). */
+  jsonLd?: JsonLd;
 };
 
-function page(file: string, meta: PageMeta, content: ReactNode): StaticPage {
-  return { file, meta, body: renderToStaticMarkup(<Layout>{content}</Layout>) };
+function page(file: string, meta: PageMeta, content: ReactNode, jsonLd?: JsonLd): StaticPage {
+  return { file, meta, body: renderToStaticMarkup(<Layout>{content}</Layout>), jsonLd };
 }
 
 /** `/lessons/x` → `lessons/x.html`, which Netlify serves at `/lessons/x` with no trailing-slash redirect. */
@@ -439,22 +442,27 @@ function fileFor(path: string): string {
   return path === '/' ? 'index.html' : `${path.slice(1)}.html`;
 }
 
-function screenPage(screen: Screen, content: ReactNode): StaticPage {
+function screenPage(screen: Screen, content: ReactNode, jsonLd: (path: string) => JsonLd): StaticPage {
   const meta = pageMeta(screen, t);
-  return page(fileFor(meta.path), meta, content);
+  return page(fileFor(meta.path), meta, content, jsonLd(meta.path));
 }
+
+/** Breadcrumbs only: a page one level below home, named as it's shown on screen. */
+const crumb = (name: string) => (path: string) => simplePageJsonLd(name, path);
 
 /** Every public page, plus the 404 page. The temporary /test playground is left out on purpose. */
 export function staticPages(): StaticPage[] {
   return [
-    page('index.html', { path: '/' }, <HomePage />),
-    screenPage('andy-intro', <GetStartedPage />),
-    screenPage('path-selector', <ChooseYourJourneyPage />),
-    screenPage('roadmap', <RoadmapPage />),
-    ...LESSONS.map((lesson, i) => screenPage(`scenario-${lesson.number}` as Screen, <LessonPage index={i} />)),
-    screenPage('about', <AboutPage />),
-    screenPage('contact', <ContactPage />),
-    screenPage('donate', <TipJarPage />),
+    page('index.html', { path: '/' }, <HomePage />, homeJsonLd()),
+    screenPage('andy-intro', <GetStartedPage />, crumb(t.home.getStarted)),
+    screenPage('path-selector', <ChooseYourJourneyPage />, crumb(t.pathSelector.title)),
+    screenPage('roadmap', <RoadmapPage />, () => roadmapJsonLd(t)),
+    ...LESSONS.map((lesson, i) =>
+      screenPage(`scenario-${lesson.number}` as Screen, <LessonPage index={i} />, () => lessonJsonLd(t, i, lessonTitle(i))),
+    ),
+    screenPage('about', <AboutPage />, crumb(t.home.footerAbout)),
+    screenPage('contact', <ContactPage />, crumb(t.home.footerContact)),
+    screenPage('donate', <TipJarPage />, crumb(t.home.footerDonate)),
     {
       file: '404.html',
       meta: { path: '/404', title: 'Page not found', noindex: true },
