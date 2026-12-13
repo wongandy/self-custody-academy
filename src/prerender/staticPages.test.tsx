@@ -21,11 +21,13 @@ describe('static pages', () => {
   it("describes a lesson as part of the course, with breadcrumbs back to the roadmap", () => {
     const lesson = pages.find((p) => p.meta.path === '/lessons/receive-bitcoin')!;
     const [resource, crumbs] = (lesson.jsonLd as { '@graph': Record<string, unknown>[] })['@graph'];
+    // Only the roadmap may contain a Course: Google flags an incomplete one anywhere else.
+    expect(JSON.stringify(lesson.jsonLd)).not.toContain('"Course"');
     expect(resource).toMatchObject({
       '@type': 'LearningResource',
       name: en.seo.lessons[3].title,
       url: 'https://selfcustody.academy/lessons/receive-bitcoin',
-      isPartOf: { '@type': 'Course', url: 'https://selfcustody.academy/roadmap' },
+      isPartOf: { '@id': 'https://selfcustody.academy/roadmap#course' },
     });
     expect((crumbs.itemListElement as { item: string }[]).map((c) => c.item)).toEqual([
       'https://selfcustody.academy/',

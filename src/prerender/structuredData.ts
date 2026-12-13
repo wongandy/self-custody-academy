@@ -83,7 +83,9 @@ export function lessonJsonLd(t: Dictionary, index: number, visibleTitle: string)
       isAccessibleForFree: true,
       inLanguage: 'en',
       position: index + 1,
-      isPartOf: { '@type': 'Course', '@id': COURSE_ID, name: courseName(t), url: url(SCREEN_PATHS.roadmap!) },
+      // A bare reference to the roadmap's course, with no @type: typed as a Course here,
+      // Google judges it as a full course on this page and flags it as invalid.
+      isPartOf: { '@id': COURSE_ID },
       provider: ORGANIZATION,
     },
     breadcrumbs([
