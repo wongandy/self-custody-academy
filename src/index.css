@@ -13079,3 +13079,221 @@ html.theme-light {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── TEST: Lesson 1 unboxing (/lesson1-test) ──
+   The device's retail box, seen from above: the lid (unbox-lid.webp) sits exactly over
+   the open tray (unbox-tray.webp). Opening tears the seal and lifts the lid toward the viewer. */
+.unbox-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Same height as the device stage that replaces it, so Andy's bubble doesn't jump. */
+  min-height: 474px;
+  animation: hw-wallet-enter 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.unbox-scene {
+  position: relative;
+  width: 225px;
+  height: 430px;
+  transform-origin: 50% 100%;
+  transition: scale 200ms ease;
+}
+
+.unbox-scene.is-ready {
+  animation: unbox-wiggle 2400ms ease-in-out 600ms infinite;
+}
+
+.unbox-scene:has(.unbox-hit:not(:disabled):hover) {
+  scale: 1.03;
+}
+
+@keyframes unbox-wiggle {
+  0%, 70%, 100% { rotate: 0deg; }
+  76% { rotate: -2deg; }
+  82% { rotate: 2deg; }
+  88% { rotate: -1deg; }
+  94% { rotate: 1deg; }
+}
+
+.unbox-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+
+.unbox-tray {
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.35));
+}
+
+.theme-dark .unbox-tray,
+.theme-dark .unbox-lid {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.28)) drop-shadow(0 16px 26px rgba(0, 0, 0, 0.5));
+}
+
+/* The tray only shows once the lid starts to lift. */
+.unbox-scene:not(.is-open) .unbox-tray {
+  visibility: hidden;
+}
+
+.unbox-lid {
+  transform-origin: 50% 50%;
+}
+
+.unbox-scene.is-open .unbox-lid {
+  animation: unbox-lid-off 950ms cubic-bezier(0.45, 0, 0.3, 1) 260ms both;
+}
+
+/* Lifting toward the viewer: it grows a little, tips, then slides away and fades. */
+@keyframes unbox-lid-off {
+  0% { translate: 0 0; scale: 1; rotate: 0deg; opacity: 1; }
+  40% { translate: 0 -24px; scale: 1.07; rotate: -3deg; opacity: 1; }
+  100% { translate: -150px -110px; scale: 1.12; rotate: -14deg; opacity: 0; }
+}
+
+/* Tamper seal across the lid's top edge; it tears in two when the box opens. */
+.unbox-seal {
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 18px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.unbox-seal-half {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background:
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.65) 45%, transparent 60%),
+    linear-gradient(90deg, #d8dde4, #bdeed9, #cfc8f3, #f0d9bd, #d8dde4);
+  background-size: 44px 18px;
+}
+
+.unbox-seal-half.left {
+  left: 0;
+  width: 22px;
+  border-radius: 3px 0 0 3px;
+  clip-path: polygon(0 0, 100% 0, 88% 20%, 100% 40%, 88% 60%, 100% 80%, 88% 100%, 0 100%);
+}
+
+.unbox-seal-half.right {
+  left: 19.36px;
+  width: 24.64px;
+  border-radius: 0 3px 3px 0;
+  background-position: -19.36px 0;
+  clip-path: polygon(10.7% 0, 100% 0, 100% 100%, 0 100%, 10.7% 80%, 0 60%, 10.7% 40%, 0 20%);
+}
+
+.unbox-scene.is-open .unbox-seal-half.left {
+  animation: unbox-seal-left 420ms ease-in both;
+}
+
+.unbox-scene.is-open .unbox-seal-half.right {
+  animation: unbox-seal-right 420ms ease-in both;
+}
+
+@keyframes unbox-seal-left {
+  to { opacity: 0; translate: -16px -26px; rotate: -32deg; }
+}
+
+@keyframes unbox-seal-right {
+  to { opacity: 0; translate: 16px -26px; rotate: 32deg; }
+}
+
+.unbox-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.unbox-hit:disabled {
+  cursor: default;
+}
+
+.unbox-hit:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 6px;
+}
+
+.unbox-caption {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: -60px;
+  right: -60px;
+  transition: opacity 200ms ease;
+}
+
+.unbox-scene.is-open .unbox-caption {
+  opacity: 0;
+}
+
+/* Where the device sits in the tray art (394×750): measured to launch the live device from. */
+.unbox-device-spot {
+  position: absolute;
+  left: 18.4%;
+  top: 8%;
+  width: 65.6%;
+  height: 47.9%;
+  pointer-events: none;
+}
+
+/* The tray left behind as the device flies out, its slot empty; it fades away under the device. */
+.hw-wallet-slot-flight {
+  position: relative;
+  isolation: isolate;
+}
+
+.hw-wallet-slot-flight .hw-wallet-stage {
+  animation: none;
+}
+
+.hw-wallet-slot-flight .hw-wallet-stage > .hw-device-label {
+  animation: unbox-fade-in 400ms ease 850ms both;
+}
+
+@keyframes unbox-fade-in {
+  from { opacity: 0; }
+}
+
+.unbox-ghost {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  animation: unbox-ghost-out 650ms ease-in 220ms forwards;
+}
+
+.unbox-empty-slot {
+  border-radius: 9% / 6.5%;
+  background: #232323;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.65);
+}
+
+@keyframes unbox-ghost-out {
+  to { opacity: 0; scale: 0.94; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unbox-stage,
+  .unbox-scene.is-ready,
+  .unbox-scene.is-open .unbox-lid,
+  .unbox-scene.is-open .unbox-seal-half {
+    animation: none;
+  }
+
+  .unbox-scene.is-open .unbox-lid,
+  .unbox-scene.is-open .unbox-seal {
+    opacity: 0;
+  }
+}

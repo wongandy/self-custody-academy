@@ -400,6 +400,18 @@ const en = {
         correctLine: 'Right. Anyone with those 12 words controls your Bitcoin.',
       },
     ],
+    // TEST (/lesson1-test): the device starts in its sealed box.
+    unbox: {
+      arrive: 'Your hardware wallet just arrived. Click the box to open it.',
+      opened: "Inside: your device, a USB cable and a blank recovery sheet. You'll write your 12 words on the sheet.",
+      scam: "If the sheet already has words on it, or the device is already set up, it's a scam. Don't use it.",
+      createQuiz: "Now prove you wrote it down. Pick the correct word for the position shown, then press{icon}. Your recovery sheet is here{paper}.",
+      boxAria: 'Open the box',
+      boxCaption: 'Sealed box',
+      trayAlt: 'The open box: the device, a USB cable and a blank recovery sheet with 12 numbered lines',
+      showSheet: 'Show your recovery sheet',
+      hideSheet: 'Hide your recovery sheet',
+    },
   },
 
   // Lesson 2 — Store your recovery phrase (no device: Andy reacts to hiding spots in a room).

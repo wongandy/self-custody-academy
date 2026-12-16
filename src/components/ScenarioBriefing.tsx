@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Check, CheckCircle2, ChevronRight, FileText, Power, XCircle } from 'lucide-react';
 import HardwareWallet, { type ExpectedAction, type WalletPhase } from '@/components/HardwareWallet';
+import UnboxScene, { UnboxGhost } from '@/components/UnboxScene';
 import { getSessionMnemonic, persistMnemonic } from '@/lib/walletSession';
 import { useFitScale } from '@/lib/useFitScale';
 import { useContinueNudge } from '@/lib/useContinueNudge';
@@ -16,6 +17,8 @@ const PAPER_MARK = '';
 
 type ScenarioBriefingProps = {
   onComplete: () => void;
+  /** TEST (/lesson1-test): the device starts in a sealed box the learner opens. */
+  unboxing?: boolean;
 };
 
 // Andy's lines live in the dictionary (`lesson1`). He reads `intro` in order
@@ -23,6 +26,8 @@ type ScenarioBriefingProps = {
 // comes right after them, and the wallet window appears on it. Resolving the
 // handover by structure means lines added to `intro` play first, in the spotlight.
 const POWER_ON_INDEX = en.lesson1.intro.length;
+// With `unboxing`, three box lines (arrive, opened, scam) sit between the intro and powerOn.
+const UNBOX_LINES = 3;
 const CREATE_WORDS_COUNT = en.lesson1.createWords.length;
 const CREATE_DONE_COUNT = en.lesson1.createDone.length;
 
@@ -94,7 +99,7 @@ function useTypewriter(text: string, speed = 6, resetKey = '') {
   return { displayed, done, skip };
 }
 
-function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
+function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProps) {
   const { t } = useI18n();
   const l1 = t.lesson1;
   const [introStep, setIntroStep] = useState(0);
@@ -122,10 +127,28 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
   const portraitRef = useRef<HTMLDivElement>(null);
   const { continueRef, pointToContinue } = useContinueNudge();
   const bubbleRef = useRef<HTMLDivElement>(null);
-  const walletSlotRef = useFitScale();
+  const fitSlotRef = useFitScale();
+  const slotNodeRef = useRef<HTMLDivElement | null>(null);
+  const walletSlotRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      fitSlotRef(node);
+      slotNodeRef.current = node;
+    },
+    [fitSlotRef],
+  );
+  // Unboxing: where the device sat in the tray, so the live device can fly out from there.
+  const deviceFlight = useRef<DOMRect | null>(null);
+  const [boxGhost, setBoxGhost] = useState<CSSProperties | null>(null);
+  // Stays set once the device has flown out: dropping the class would replay its slide-in.
+  const [deviceFlew, setDeviceFlew] = useState(false);
   const flipRects = useRef<{ portrait: DOMRect; bubble: DOMRect } | null>(null);
 
   const isInIntro = !introDone;
+  // The stage (box or device) appears at POWER_ON_INDEX; the power-button line comes
+  // after the box lines when unboxing. At POWER_ON_INDEX the box is closed and must be clicked.
+  const powerOnIndex = unboxing ? POWER_ON_INDEX + UNBOX_LINES : POWER_ON_INDEX;
+  const boxClosed = unboxing && isInIntro && introStep === POWER_ON_INDEX;
+  const showBox = unboxing && isInIntro && introStep < powerOnIndex && introStep >= POWER_ON_INDEX;
   // The device stays hidden, and Andy stays in the spotlight, until his
   // power-button line; that line is where the wallet window slides in.
   const walletVisible = introStep >= POWER_ON_INDEX;
@@ -136,7 +159,10 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
   const currentQuizText = currentQuizEntry ? l1.questions[currentQuizEntry.question.textIndex] : null;
   const quizOptionLabel = (optionId: string) =>
     (currentQuizText?.options as Record<string, string> | undefined)?.[optionId] ?? optionId;
-  const introMessages = [...l1.intro, l1.powerOn];
+  const introMessages = unboxing
+    ? [...l1.intro, l1.unbox.arrive, l1.unbox.opened, l1.unbox.scam, l1.powerOn]
+    : [...l1.intro, l1.powerOn];
+  const createQuizLine = unboxing ? l1.unbox.createQuiz : l1.createQuiz;
   const currentIntroMessage = introMessages[introStep];
   const knowledgePrompt = l1.knowledgePrompts[quizIndex] ?? l1.knowledgePrompts[0];
   // What Andy says for each device phase; phases without a line fall back to the power-on line.
@@ -146,7 +172,7 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
     menu: l1.menu,
     'create-intro': l1.createIntro,
     'create-words': l1.createWords[0],
-    'create-quiz': l1.createQuiz,
+    'create-quiz': createQuizLine,
     'create-done': l1.createDone[0],
     'recover-intro': l1.recoverLater,
     'send-blocked': l1.sendBlocked,
@@ -156,6 +182,8 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
     'reset-done': l1.factoryReset,
     'ready-menu': l1.readyMenu,
   };
+  const showPaperLabel = unboxing ? l1.unbox.showSheet : l1.showPhrase;
+  const hidePaperLabel = unboxing ? l1.unbox.hideSheet : l1.hidePhrase;
   const paperAvailable = walletPhase === 'create-quiz' && !knowledgeCheckActive;
   const paperWords = showingWords && paperAvailable ? getSessionMnemonic() : null;
   // The recovery words themselves are never translated.
@@ -207,7 +235,7 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
   const iconOnlyLine =
     baseMentorMessage === l1.createIntro ||
     baseMentorMessage === l1.createWords[CREATE_WORDS_COUNT - 1] ||
-    baseMentorMessage === l1.createQuiz;
+    baseMentorMessage === createQuizLine;
   const renderDeviceIcon = (text: string) =>
     renderWithIcon(
       text,
@@ -248,7 +276,7 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
   const canContinue = nudgeActive
     ? false
     : isInIntro
-      ? introStep < POWER_ON_INDEX && done
+      ? introStep < powerOnIndex && !boxClosed && done
       : knowledgeCheckActive
         ? false
         : walletPhase === 'create-words'
@@ -306,8 +334,26 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
       }
       return;
     }
-    if (isInIntro && introStep < POWER_ON_INDEX) {
+    if (isInIntro && introStep < powerOnIndex) {
+      if (boxClosed) return;
       const nextStep = introStep + 1;
+      if (unboxing && nextStep === powerOnIndex) {
+        const slot = slotNodeRef.current;
+        const scene = slot?.querySelector('.unbox-scene');
+        const spot = slot?.querySelector('.unbox-device-spot');
+        if (slot && scene && spot && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const slotRect = slot.getBoundingClientRect();
+          const sceneRect = scene.getBoundingClientRect();
+          deviceFlight.current = spot.getBoundingClientRect();
+          setBoxGhost({
+            left: sceneRect.left - slotRect.left,
+            top: sceneRect.top - slotRect.top,
+            width: sceneRect.width,
+            height: sceneRect.height,
+          });
+          setDeviceFlew(true);
+        }
+      }
       if (nextStep === POWER_ON_INDEX && portraitRef.current && bubbleRef.current) {
         flipRects.current = {
           portrait: portraitRef.current.getBoundingClientRect(),
@@ -430,6 +476,26 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   });
 
+  // Unboxing: the live device starts exactly over its picture in the tray and grows into place.
+  useLayoutEffect(() => {
+    if (showBox || !deviceFlight.current) return;
+    const from = deviceFlight.current;
+    deviceFlight.current = null;
+    const device = slotNodeRef.current?.querySelector<HTMLElement>('.hw-wallet-device');
+    if (!device) return;
+    const to = device.getBoundingClientRect();
+    device.style.transformOrigin = 'top left';
+    device.animate(
+      [
+        {
+          transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+        },
+        { transform: 'translate(0, 0) scale(1, 1)' },
+      ],
+      { duration: 900, delay: 120, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'backwards' },
+    );
+  }, [showBox]);
+
   useLayoutEffect(() => {
     if (spotlight || !flipRects.current) return;
     const portrait = portraitRef.current;
@@ -477,7 +543,13 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
       <div className={`scenario-mentor-layout ${spotlight ? 'spotlight' : ''} ${knowledgeCheckActive ? 'knowledge-check-layout' : ''}`}>
         {knowledgeCheckActive && <div className="knowledge-check-kicker">{t.quiz.checkIn}</div>}
         {!knowledgeCheckActive && (
-          <div ref={walletSlotRef} className={walletVisible ? 'hw-wallet-slot fit-slot' : 'hw-wallet-slot fit-slot hidden'}>
+          <div
+            ref={walletSlotRef}
+            className={`hw-wallet-slot fit-slot${walletVisible ? '' : ' hidden'}${deviceFlew ? ' hw-wallet-slot-flight' : ''}`}
+          >
+            {showBox ? (
+              <UnboxScene open={!boxClosed} locked={!done} onOpen={() => setIntroStep((step) => step + 1)} />
+            ) : (
             <HardwareWallet
               onComplete={() => {}}
               onPhaseChange={setWalletPhase}
@@ -491,6 +563,8 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
               idle={canContinue}
               onIdlePress={pointToContinue}
             />
+            )}
+            {boxGhost && !showBox && <UnboxGhost style={boxGhost} onDone={() => setBoxGhost(null)} />}
           </div>
         )}
         <div className={`mentor-row ${knowledgeCheckActive ? 'knowledge-check-mentor-row' : ''}`}>
@@ -509,8 +583,8 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
                   e.stopPropagation();
                   setShowingWords((prev) => !prev);
                 }}
-                aria-label={showingWords ? l1.hidePhrase : l1.showPhrase}
-                title={showingWords ? l1.hidePhrase : l1.showPhrase}
+                aria-label={showingWords ? hidePaperLabel : showPaperLabel}
+                title={showingWords ? hidePaperLabel : showPaperLabel}
               >
                 <FileText size={18} strokeWidth={2.2} />
               </button>
