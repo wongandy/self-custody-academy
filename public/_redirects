@@ -8,6 +8,7 @@
 
 # TEMPORARY: the device playground has no static page; the app draws it (and marks it noindex)
 /test                                  /index.html                      200
+/lesson1-test                          /index.html                      200
 
 # Safety net: if a build ever ships without the page files, these pages still open
 # in the app instead of a 404. Netlify only uses a rule like these when no file matches
