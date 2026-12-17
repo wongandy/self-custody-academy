@@ -13082,7 +13082,7 @@ html.theme-light {
 
 /* ── TEST: Lesson 1 unboxing (/lesson1-test) ──
    The device's retail box, seen from above: the lid (unbox-lid.webp) sits exactly over
-   the open tray (unbox-tray.webp). Opening tears the seal and lifts the lid toward the viewer. */
+   the open tray (unbox-tray.webp). Opening lifts the lid toward the viewer. */
 .unbox-stage {
   display: flex;
   flex-direction: column;
@@ -13155,57 +13155,6 @@ html.theme-light {
   100% { translate: -150px -110px; scale: 1.12; rotate: -14deg; opacity: 0; }
 }
 
-/* Tamper seal across the lid's top edge; it tears in two when the box opens. */
-.unbox-seal {
-  position: absolute;
-  top: -9px;
-  left: calc(50% - 22px);
-  width: 44px;
-  height: 18px;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
-}
-
-.unbox-seal-half {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  background:
-    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.65) 45%, transparent 60%),
-    linear-gradient(90deg, #d8dde4, #bdeed9, #cfc8f3, #f0d9bd, #d8dde4);
-  background-size: 44px 18px;
-}
-
-.unbox-seal-half.left {
-  left: 0;
-  width: 22px;
-  border-radius: 3px 0 0 3px;
-  clip-path: polygon(0 0, 100% 0, 88% 20%, 100% 40%, 88% 60%, 100% 80%, 88% 100%, 0 100%);
-}
-
-.unbox-seal-half.right {
-  left: 19.36px;
-  width: 24.64px;
-  border-radius: 0 3px 3px 0;
-  background-position: -19.36px 0;
-  clip-path: polygon(10.7% 0, 100% 0, 100% 100%, 0 100%, 10.7% 80%, 0 60%, 10.7% 40%, 0 20%);
-}
-
-.unbox-scene.is-open .unbox-seal-half.left {
-  animation: unbox-seal-left 420ms ease-in both;
-}
-
-.unbox-scene.is-open .unbox-seal-half.right {
-  animation: unbox-seal-right 420ms ease-in both;
-}
-
-@keyframes unbox-seal-left {
-  to { opacity: 0; translate: -16px -26px; rotate: -32deg; }
-}
-
-@keyframes unbox-seal-right {
-  to { opacity: 0; translate: 16px -26px; rotate: 32deg; }
-}
-
 .unbox-hit {
   position: absolute;
   inset: 0;
@@ -13238,13 +13187,19 @@ html.theme-light {
   opacity: 0;
 }
 
-/* Where the device sits in the tray art (394×750): measured to launch the live device from. */
+/* Where the device sits in the tray art (DEVICE_SPOT in UnboxScene.tsx sets its box):
+   measured to launch the live device from. */
 .unbox-device-spot {
   position: absolute;
-  left: 18.4%;
-  top: 8%;
-  width: 65.6%;
-  height: 47.9%;
+  pointer-events: none;
+}
+
+/* The box art's device, laid over the live device as it flies out, then faded away. */
+.unbox-device-art {
+  position: absolute;
+  z-index: 5;
+  border-radius: inherit;
+  background-repeat: no-repeat;
   pointer-events: none;
 }
 
@@ -13259,7 +13214,7 @@ html.theme-light {
 }
 
 .hw-wallet-slot-flight .hw-wallet-stage > .hw-device-label {
-  animation: unbox-fade-in 400ms ease 850ms both;
+  animation: unbox-fade-in 400ms ease 1150ms both;
 }
 
 @keyframes unbox-fade-in {
@@ -13271,7 +13226,8 @@ html.theme-light {
   z-index: -1;
   pointer-events: none;
   transform-origin: 50% 0;
-  animation: unbox-ghost-out 650ms ease-in 220ms forwards;
+  /* Holds while the device lifts out, then fades as it starts to grow (see the flight in ScenarioBriefing). */
+  animation: unbox-ghost-out 650ms ease-in 550ms forwards;
 }
 
 .unbox-empty-slot {
@@ -13284,16 +13240,158 @@ html.theme-light {
   to { opacity: 0; scale: 0.94; }
 }
 
+/* The recovery sheet from the box, later in the lesson: a tiny drawing of it on the button
+   and chip that open it, and the sheet itself (paper, so cream in both themes) with the
+   learner's words written on its lines. */
+.sheet-icon {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 15px;
+  height: 19px;
+  padding: 3px 3px 0;
+  border-radius: 2px;
+  background: #fbf5ea;
+  box-shadow: 0 0 0 1px rgba(60, 40, 20, 0.35);
+  transform: rotate(-4deg);
+}
+
+.sheet-icon-title {
+  height: 2px;
+  margin: 0 2px 1px;
+  border-radius: 1px;
+  background: #5b4a36;
+}
+
+.sheet-icon-line {
+  height: 1px;
+  background: rgba(91, 74, 54, 0.55);
+}
+
+.sheet-icon-chip {
+  gap: 1px;
+  width: 10px;
+  height: 12px;
+  padding: 2px 2px 0;
+}
+
+.sheet-icon-chip .sheet-icon-title {
+  height: 1px;
+  margin-bottom: 0;
+}
+
+.recovery-sheet-card {
+  margin-top: 6px;
+  /* Clear of the bubble's continue arrow in the bottom-right corner. */
+  margin-right: 34px;
+  padding: 10px 14px 12px;
+  border-radius: 6px;
+  background: #fbf5ea;
+  color: #4a3b2a;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(60, 40, 20, 0.12);
+  animation: recovery-sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes recovery-sheet-in {
+  from { opacity: 0; translate: 0 8px; rotate: -1.5deg; }
+}
+
+.recovery-sheet-card-title {
+  margin-bottom: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* 1–6 down the left column, 7–12 down the right, like a printed sheet. */
+.recovery-sheet-card-lines {
+  display: grid;
+  grid-template-rows: repeat(6, auto);
+  grid-auto-flow: column;
+  column-gap: 18px;
+  row-gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recovery-sheet-card-lines li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  border-bottom: 1px solid rgba(91, 74, 54, 0.3);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.recovery-sheet-card-num {
+  min-width: 18px;
+  color: rgba(74, 59, 42, 0.6);
+  font-size: 11px;
+  text-align: right;
+}
+
+/* Written in pen, one word after another. */
+.recovery-sheet-card-word {
+  color: #22408a;
+  font-style: italic;
+  font-weight: 600;
+  animation: recovery-sheet-write 220ms ease both;
+  animation-delay: calc(120ms + var(--i) * 45ms);
+}
+
+@keyframes recovery-sheet-write {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+/* Phones: three columns of four lines, so the open sheet doesn't push Andy's
+   continue arrow off the screen. */
+@media (max-width: 600px) {
+  .recovery-sheet-card {
+    margin-right: 0;
+    margin-bottom: 30px;
+    padding: 8px 10px 10px;
+  }
+
+  .recovery-sheet-card-title {
+    margin-bottom: 4px;
+  }
+
+  .recovery-sheet-card-lines {
+    grid-template-rows: repeat(4, auto);
+    column-gap: 10px;
+    row-gap: 2px;
+  }
+
+  .recovery-sheet-card-lines li {
+    gap: 3px;
+    font-size: 12px;
+  }
+
+  .recovery-sheet-card-num {
+    min-width: 15px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recovery-sheet-card,
+  .recovery-sheet-card-word {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .unbox-stage,
   .unbox-scene.is-ready,
-  .unbox-scene.is-open .unbox-lid,
-  .unbox-scene.is-open .unbox-seal-half {
+  .unbox-scene.is-open .unbox-lid {
     animation: none;
   }
 
-  .unbox-scene.is-open .unbox-lid,
-  .unbox-scene.is-open .unbox-seal {
+  .unbox-scene.is-open .unbox-lid {
     opacity: 0;
   }
 }

@@ -1,11 +1,12 @@
 // TEST (/lesson1-test): Lesson 1 opens with the hardware wallet ("Bastion") still in its
-// sealed retail box, seen from above. Clicking it tears the seal and lifts the lid off
+// retail box, seen from above. Clicking it lifts the lid off
 // toward the viewer, showing the tray: the device, a USB cable and one blank recovery
 // sheet, so Andy can point out the scam check (words already on the sheet, or a device
 // already set up).
 //
 // The art is one illustration (closed box and open tray side by side) cut into two
-// same-size layers by D:\sca-testing\box\cut3.js: the lid sits exactly over the tray.
+// same-size layers by D:\sca-testing\box\g4\cut4.js (tray device recoloured to the live
+// palette by recolor4.js): the lid sits exactly over the tray.
 //
 // When Andy moves on to the power button, the live device takes off from the tray:
 // Lesson 1 measures `.unbox-device-spot` (the device's place in the tray art) and flies
@@ -15,6 +16,39 @@ import type { CSSProperties } from 'react';
 import { useI18n } from '@/lib/i18n';
 import lidImage from '@/components/unbox-lid.webp';
 import trayImage from '@/components/unbox-tray.webp';
+
+/** Where the device sits in the tray art, as fractions of the art's size (394×750). */
+const DEVICE_SPOT = { left: 0.1853, top: 0.0867, width: 0.6269, height: 0.4787 };
+
+const spotStyle: CSSProperties = {
+  left: `${DEVICE_SPOT.left * 100}%`,
+  top: `${DEVICE_SPOT.top * 100}%`,
+  width: `${DEVICE_SPOT.width * 100}%`,
+  height: `${DEVICE_SPOT.height * 100}%`,
+};
+
+/**
+ * Lays the drawn device from the tray art over the live device (`width`×`height`, its
+ * border box) as it flies out, so it starts out looking exactly like the box's device;
+ * the caller fades it away to reveal the live one. Returns the element, already attached.
+ */
+export function attachDeviceArt(device: HTMLElement): HTMLElement {
+  const width = device.offsetWidth;
+  const height = device.offsetHeight;
+  const border = parseFloat(getComputedStyle(device).borderTopWidth) || 0;
+  const artWidth = width / DEVICE_SPOT.width;
+  const artHeight = height / DEVICE_SPOT.height;
+  const art = document.createElement('div');
+  art.className = 'unbox-device-art';
+  Object.assign(art.style, {
+    inset: `${-border}px`,
+    backgroundImage: `url(${trayImage})`,
+    backgroundSize: `${artWidth}px ${artHeight}px`,
+    backgroundPosition: `${-DEVICE_SPOT.left * artWidth}px ${-DEVICE_SPOT.top * artHeight}px`,
+  });
+  device.appendChild(art);
+  return art;
+}
 
 type UnboxSceneProps = {
   open: boolean;
@@ -37,16 +71,12 @@ function UnboxScene({ open, onOpen, locked }: UnboxSceneProps) {
           aria-hidden={!open}
           draggable={false}
         />
-        <span className="unbox-device-spot" aria-hidden="true" />
+        <span className="unbox-device-spot" style={spotStyle} aria-hidden="true" />
         <img className="unbox-layer unbox-lid" src={lidImage} alt="" draggable={false} />
-        <span className="unbox-seal" aria-hidden="true">
-          <span className="unbox-seal-half left" />
-          <span className="unbox-seal-half right" />
-        </span>
         {!open && (
           <button type="button" className="unbox-hit" onClick={onOpen} disabled={locked} aria-label={u.boxAria} />
         )}
-        <div className="hw-device-label unbox-caption">{u.boxCaption}</div>
+        <div className="hw-device-label unbox-caption">{t.common.captionHardwareWallet}</div>
       </div>
     </div>
   );
@@ -57,7 +87,37 @@ export function UnboxGhost({ style, onDone }: { style: CSSProperties; onDone: ()
   return (
     <div className="unbox-ghost" style={style} aria-hidden="true" onAnimationEnd={onDone}>
       <img className="unbox-layer unbox-tray" src={trayImage} alt="" draggable={false} />
-      <span className="unbox-device-spot unbox-empty-slot" />
+      <span className="unbox-device-spot unbox-empty-slot" style={spotStyle} />
+    </div>
+  );
+}
+
+/** A tiny drawing of the recovery sheet from the box, for the button and chip that open it. */
+export function SheetIcon({ className = '' }: { className?: string }) {
+  return (
+    <span className={`sheet-icon ${className}`} aria-hidden="true">
+      <span className="sheet-icon-title" />
+      <span className="sheet-icon-line" />
+      <span className="sheet-icon-line" />
+      <span className="sheet-icon-line" />
+    </span>
+  );
+}
+
+/** The recovery sheet from the box, with the learner's 12 words written on its numbered lines. */
+export function RecoverySheetCard({ title, words }: { title: string; words: string[] }) {
+  return (
+    <div className="recovery-sheet-card">
+      <div className="recovery-sheet-card-title">{title}</div>
+      <ol className="recovery-sheet-card-lines">
+        {words.map((word, i) => (
+          <li key={i} style={{ '--i': i } as CSSProperties}>
+            <span className="recovery-sheet-card-num">{i + 1}.</span>
+            {/* The recovery words themselves are never translated. */}
+            <span className="recovery-sheet-card-word" lang="en">{word}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

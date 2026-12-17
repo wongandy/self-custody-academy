@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Check, CheckCircle2, ChevronRight, FileText, Power, XCircle } from 'lucide-react';
 import HardwareWallet, { type ExpectedAction, type WalletPhase } from '@/components/HardwareWallet';
-import UnboxScene, { UnboxGhost } from '@/components/UnboxScene';
+import UnboxScene, { RecoverySheetCard, SheetIcon, UnboxGhost, attachDeviceArt } from '@/components/UnboxScene';
 import { getSessionMnemonic, persistMnemonic } from '@/lib/walletSession';
 import { useFitScale } from '@/lib/useFitScale';
 import { useContinueNudge } from '@/lib/useContinueNudge';
@@ -163,6 +163,8 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
     ? [...l1.intro, l1.unbox.arrive, l1.unbox.opened, l1.unbox.scam, l1.powerOn]
     : [...l1.intro, l1.powerOn];
   const createQuizLine = unboxing ? l1.unbox.createQuiz : l1.createQuiz;
+  // Unboxing: the paper is the recovery sheet from the box, by name too.
+  const createWordsLines = unboxing ? [l1.unbox.createWords0, ...l1.createWords.slice(1)] : l1.createWords;
   const currentIntroMessage = introMessages[introStep];
   const knowledgePrompt = l1.knowledgePrompts[quizIndex] ?? l1.knowledgePrompts[0];
   // What Andy says for each device phase; phases without a line fall back to the power-on line.
@@ -171,7 +173,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
     booting: l1.booting,
     menu: l1.menu,
     'create-intro': l1.createIntro,
-    'create-words': l1.createWords[0],
+    'create-words': createWordsLines[0],
     'create-quiz': createQuizLine,
     'create-done': l1.createDone[0],
     'recover-intro': l1.recoverLater,
@@ -184,13 +186,25 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
   };
   const showPaperLabel = unboxing ? l1.unbox.showSheet : l1.showPhrase;
   const hidePaperLabel = unboxing ? l1.unbox.hideSheet : l1.hidePhrase;
-  const paperAvailable = walletPhase === 'create-quiz' && !knowledgeCheckActive;
+  // Unboxing: the recovery sheet joins as soon as the words are on the device, since that is
+  // when Andy says to write them on it; otherwise the paper only helps with the word check.
+  const paperAvailable =
+    (walletPhase === 'create-quiz' || (unboxing && walletPhase === 'create-words')) && !knowledgeCheckActive;
   const paperWords = showingWords && paperAvailable ? getSessionMnemonic() : null;
   // The recovery words themselves are never translated.
-  const paperMessage = paperWords
+  // Unboxing: the words show on the sheet itself (a card in the bubble), not as a line of text.
+  // While the words are on the device it sits under Andy's line; at the word check it
+  // takes the line's place, to keep the bubble short.
+  const sheetCardWords = unboxing ? paperWords : null;
+  const sheetUnderLine = walletPhase === 'create-words';
+  const paperMessage = sheetCardWords && !sheetUnderLine
+    ? ''
+    : sheetCardWords
+    ? null
+    : paperWords
     ? fmt(l1.paperWords, { words: paperWords.map((w, i) => `${i + 1}. ${w}`).join('  ') })
     : null;
-  const baseMentorMessage = paperMessage
+  const baseMentorMessage = paperMessage !== null
     ? paperMessage
     : isInIntro
     ? currentIntroMessage
@@ -207,14 +221,14 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
       : walletPhase === 'ready-menu' && readyMenuHint
         ? l1.readyMenu
         : walletPhase === 'create-words'
-          ? l1.createWords[createWordsStep] ?? l1.createWords[0]
+          ? createWordsLines[createWordsStep] ?? createWordsLines[0]
           : walletPhase === 'create-done'
             ? l1.createDone[createDoneStep] ?? l1.createDone[0]
             : phaseMessages[walletPhase] || l1.powerOn;
   const mentorMessage = withIconMark(nudgeActive ? t.common.nudge : baseMentorMessage).replace('{paper}', PAPER_MARK);
   const mentorMessageKey = nudgeActive
     ? 'nudge'
-    : paperMessage
+    : paperMessage !== null
       ? 'paper-words'
     : knowledgeCheckActive
       ? `knowledge-check-${quizIndex}-${knowledgeFeedback}-${wrongAttempt}`
@@ -259,7 +273,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
         <span style={{ whiteSpace: 'nowrap' }}>
           {before.slice(splitAt)}
           <span className="mentor-copy-button-indicator paper" aria-hidden="true">
-            <FileText size={12} strokeWidth={2.2} />
+            {unboxing ? <SheetIcon className="sheet-icon-chip" /> : <FileText size={12} strokeWidth={2.2} />}
           </span>
         </span>
         {text.slice(at + PAPER_MARK.length)}
@@ -313,6 +327,19 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
       setShowingWords(false);
     }
   }, [walletPhase]);
+
+  // Unboxing: once Andy has said to write the words on the recovery sheet, the sheet opens
+  // and they're written in; on his next line it goes back to its button by his portrait.
+  const sheetWritten = useRef(false);
+  useEffect(() => {
+    if (!unboxing || walletPhase !== 'create-words') return;
+    if (createWordsStep === 0 && done && !sheetWritten.current) {
+      sheetWritten.current = true;
+      setShowingWords(true);
+    } else if (createWordsStep > 0) {
+      setShowingWords(false);
+    }
+  }, [unboxing, walletPhase, createWordsStep, done]);
 
   useEffect(() => {
     if (walletPhase !== 'create-words') return;
@@ -476,7 +503,10 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
     return () => window.removeEventListener('keydown', handleKeyDown);
   });
 
-  // Unboxing: the live device starts exactly over its picture in the tray and grows into place.
+  // Unboxing: the live device starts exactly over its picture in the tray, in three beats:
+  // it lifts a little out of its slot, swaps from the drawn device to the live one while
+  // still small (the two aren't drawn quite alike, and at tray size that can't be seen),
+  // then grows into place.
   useLayoutEffect(() => {
     if (showBox || !deviceFlight.current) return;
     const from = deviceFlight.current;
@@ -484,15 +514,40 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
     const device = slotNodeRef.current?.querySelector<HTMLElement>('.hw-wallet-device');
     if (!device) return;
     const to = device.getBoundingClientRect();
+    const dx = from.left - to.left;
+    const dy = from.top - to.top;
+    const sx = from.width / to.width;
+    const sy = from.height / to.height;
+    // Lifted: 6% bigger, about its centre, and a few px up.
+    const LIFT = 1.06;
+    const liftDx = dx - (from.width * (LIFT - 1)) / 2;
+    const liftDy = dy - (from.height * (LIFT - 1)) / 2 - 6;
+    const timing = { duration: 1250, delay: 120 };
+    const LIFTED = 0.26; // lift done
+    const SWAPPED = 0.36; // drawn device gone; growing starts
+
     device.style.transformOrigin = 'top left';
+    device.style.position = 'relative';
+    const art = attachDeviceArt(device);
+    const swap = art.animate(
+      // The last keyframe must sit at 1: one that ends early is filled to the end by easing
+      // back to the element's own opacity, so the drawn device would fade back in.
+      [{ opacity: 1 }, { opacity: 1, offset: LIFTED }, { opacity: 0, offset: SWAPPED }, { opacity: 0 }],
+      { ...timing, fill: 'both' },
+    );
+    swap.onfinish = swap.oncancel = () => {
+      art.remove();
+      device.style.position = '';
+    };
+    const lifted = `translate(${liftDx}px, ${liftDy}px) scale(${sx * LIFT}, ${sy * LIFT})`;
     device.animate(
       [
-        {
-          transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
-        },
+        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+        { transform: lifted, offset: LIFTED },
+        { transform: lifted, offset: SWAPPED, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
         { transform: 'translate(0, 0) scale(1, 1)' },
       ],
-      { duration: 900, delay: 120, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'backwards' },
+      { ...timing, fill: 'backwards' },
     );
   }, [showBox]);
 
@@ -576,7 +631,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
             <div className="mentor-portrait-badge">Andy</div>
             {paperAvailable && (
               <button
-                className={`paper-reveal-btn paper-reveal-pop ${showingWords ? 'active' : 'paper-reveal-pulse'}`}
+                className={`paper-reveal-btn paper-reveal-pop ${showingWords ? 'active' : walletPhase === 'create-quiz' ? 'paper-reveal-pulse' : ''}`}
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={(e) => {
@@ -586,7 +641,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
                 aria-label={showingWords ? hidePaperLabel : showPaperLabel}
                 title={showingWords ? hidePaperLabel : showPaperLabel}
               >
-                <FileText size={18} strokeWidth={2.2} />
+                {unboxing ? <SheetIcon /> : <FileText size={18} strokeWidth={2.2} />}
               </button>
             )}
           </div>
@@ -597,6 +652,9 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
           >
             <div className="mentor-bubble-content" key={bubbleKey}>
               <span className="mentor-bubble-name">Andy</span>
+              {sheetCardWords && !sheetUnderLine ? (
+                <RecoverySheetCard title={l1.unbox.sheetTitle} words={sheetCardWords} />
+              ) : (
               <div className="mentor-bubble-text-wrap">
                 <p className="mentor-bubble-text-ghost">{renderMentorText(mentorMessage)}</p>
                 <p className="mentor-bubble-text">
@@ -606,6 +664,10 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
                   {!done && <span className="typewriter-cursor" />}
                 </p>
               </div>
+              )}
+              {sheetCardWords && sheetUnderLine && (
+                <RecoverySheetCard title={l1.unbox.sheetTitle} words={sheetCardWords} />
+              )}
             </div>
             <button
               ref={continueRef}
