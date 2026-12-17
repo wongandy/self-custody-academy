@@ -407,7 +407,7 @@ const en = {
       powerOn: "Let's turn it on. Click the power button{icon}.",
       createWords0: 'This is your 12-word recovery phrase. Never photograph it or type it into a computer.',
       createWordsWrite: 'Remember the sheet from the box? Write your 12 words on it.',
-      createQuiz: "Now prove you wrote it down. Pick the correct word for the position shown, then press{icon}. Your recovery sheet is here{paper}.",
+      createQuiz: "Now prove you wrote it down. Pick the correct word for the position shown, then press{icon}. Check your sheet{paper} if you need it.",
       boxAria: 'Open the box',
       sheetTitle: 'Recovery sheet',
       trayAlt: 'The open box: the device, a USB cable and a blank recovery sheet with 12 numbered lines',
