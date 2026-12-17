@@ -402,10 +402,11 @@ const en = {
     ],
     // TEST (/lesson1-test): the device starts in its box.
     unbox: {
-      arrive: 'Your hardware wallet just arrived. Click the box to open it.',
-      opened: "Inside: your device, a USB cable and a blank recovery sheet. You'll write your 12 words on the sheet.",
-      scam: "If the sheet already has words on it, or the device is already set up, it's a scam. Don't use it.",
-      createWords0: 'This is your 12-word recovery phrase. Write it on your recovery sheet — never photograph it or type it into a computer.',
+      arrive: "You've bought your first hardware wallet. Click the box to open it.",
+      opened: 'Inside: your device, a USB cable and a blank recovery sheet.',
+      powerOn: "Let's turn it on. Click the power button{icon}.",
+      createWords0: 'This is your 12-word recovery phrase. Never photograph it or type it into a computer.',
+      createWordsWrite: 'Remember the sheet from the box? Write your 12 words on it.',
       createQuiz: "Now prove you wrote it down. Pick the correct word for the position shown, then press{icon}. Your recovery sheet is here{paper}.",
       boxAria: 'Open the box',
       sheetTitle: 'Recovery sheet',

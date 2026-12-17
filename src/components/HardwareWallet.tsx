@@ -70,6 +70,8 @@ type HardwareWalletProps = {
   sendAmount?: string;
   sendFee?: string;
   advanceToReadyMenu?: boolean;
+  /** Index of the recovery word being copied onto paper (create-words screen): it glows. */
+  highlightWord?: number;
   advanceFromRecoverIntro?: boolean;
   startAtMenu?: boolean;
   locked?: boolean;
@@ -128,7 +130,7 @@ function buildTypeList(input: string): string[] {
   return [...words, ...letters];
 }
 
-export default function HardwareWallet({ onComplete, onPowerChange, onPhaseChange, onMenuSelectionChange, onReadyMenuSelect, onFactoryResetAttempt, onConnectConfirm, onVerifyConfirm, onVerifyReject, onSendConfirm, onSendReject, onUnexpectedAction, connectRequest = false, verifyRequest = false, verifyAddress, sendRequest = false, sendAddress, sendAmount, sendFee, advanceToReadyMenu = false, advanceFromRecoverIntro = false, startAtMenu = false, locked: lockedProp = false, idle = false, onIdlePress, mode = 'setup', initialPhase, explicitReset = false, expectedMnemonic, expectedAction: expectedActionProp = NO_EXPECTED_ACTION }: HardwareWalletProps) {
+export default function HardwareWallet({ onComplete, onPowerChange, onPhaseChange, onMenuSelectionChange, onReadyMenuSelect, onFactoryResetAttempt, onConnectConfirm, onVerifyConfirm, onVerifyReject, onSendConfirm, onSendReject, onUnexpectedAction, connectRequest = false, verifyRequest = false, verifyAddress, sendRequest = false, sendAddress, sendAmount, sendFee, advanceToReadyMenu = false, highlightWord, advanceFromRecoverIntro = false, startAtMenu = false, locked: lockedProp = false, idle = false, onIdlePress, mode = 'setup', initialPhase, explicitReset = false, expectedMnemonic, expectedAction: expectedActionProp = NO_EXPECTED_ACTION }: HardwareWalletProps) {
   // TEMPORARY (/test sandbox): every button works, whatever the mentor expects.
   const sandbox = useSandbox();
   const locked = sandbox ? false : lockedProp;
@@ -826,7 +828,7 @@ export default function HardwareWallet({ onComplete, onPowerChange, onPhaseChang
                 <div className="hw-words-grid">
                   <div className="hw-words-column">
                     {mnemonic.slice(0, Math.ceil(mnemonic.length / 2)).map((word, i) => (
-                      <div key={i} className="hw-word-row">
+                      <div key={i} className={i === highlightWord ? 'hw-word-row is-copying' : 'hw-word-row'}>
                         <span className="hw-word-num">{i + 1}.</span>
                         <span className="hw-word-text">{word}</span>
                       </div>
@@ -834,7 +836,10 @@ export default function HardwareWallet({ onComplete, onPowerChange, onPhaseChang
                   </div>
                   <div className="hw-words-column">
                     {mnemonic.slice(Math.ceil(mnemonic.length / 2)).map((word, i) => (
-                      <div key={i + Math.ceil(mnemonic.length / 2)} className="hw-word-row">
+                      <div
+                        key={i + Math.ceil(mnemonic.length / 2)}
+                        className={i + Math.ceil(mnemonic.length / 2) === highlightWord ? 'hw-word-row is-copying' : 'hw-word-row'}
+                      >
                         <span className="hw-word-num">{i + Math.ceil(mnemonic.length / 2) + 1}.</span>
                         <span className="hw-word-text">{word}</span>
                       </div>

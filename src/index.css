@@ -13093,6 +13093,10 @@ html.theme-light {
   animation: hw-wallet-enter 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.unbox-frame {
+  position: relative;
+}
+
 .unbox-scene {
   position: relative;
   width: 225px;
@@ -13276,106 +13280,201 @@ html.theme-light {
   margin-bottom: 0;
 }
 
-.recovery-sheet-card {
-  margin-top: 6px;
-  /* Clear of the bubble's continue arrow in the bottom-right corner. */
-  margin-right: 34px;
-  padding: 10px 14px 12px;
+/* The device and the recovery sheet side by side while the words are copied onto it, and
+   at the word check (ScenarioBriefing's CopyRow; unboxing only). */
+.hw-copy-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+/* While the sheet tucks into its button by Andy's portrait it crosses his bubble: the device
+   area goes above the bubble for that moment only. */
+.hw-wallet-slot.is-tucking-sheet {
+  position: relative;
+  z-index: 3;
+}
+
+/* The blank sheet from the box: one column of 12 numbered lines, as drawn in the tray. */
+.recovery-paper {
+  flex: none;
+  width: 210px;
+  padding: 14px 18px 16px;
   border-radius: 6px;
   background: #fbf5ea;
   color: #4a3b2a;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(60, 40, 20, 0.12);
-  animation: recovery-sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  rotate: 1.5deg;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(60, 40, 20, 0.12);
+  animation: recovery-paper-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes recovery-sheet-in {
-  from { opacity: 0; translate: 0 8px; rotate: -1.5deg; }
+@keyframes recovery-paper-in {
+  from { opacity: 0; translate: -36px 10px; rotate: -4deg; }
 }
 
-.recovery-sheet-card-title {
-  margin-bottom: 6px;
-  font-size: 10px;
+.recovery-paper-title {
+  margin-bottom: 8px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-align: center;
   text-transform: uppercase;
 }
 
-/* 1–6 down the left column, 7–12 down the right, like a printed sheet. */
-.recovery-sheet-card-lines {
-  display: grid;
-  grid-template-rows: repeat(6, auto);
-  grid-auto-flow: column;
-  column-gap: 18px;
-  row-gap: 3px;
+.recovery-paper-lines {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.recovery-sheet-card-lines li {
+.recovery-paper-lines li {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
+  height: 27px;
   border-bottom: 1px solid rgba(91, 74, 54, 0.3);
-  font-size: 13px;
-  line-height: 1.5;
 }
 
-.recovery-sheet-card-num {
-  min-width: 18px;
+.recovery-paper-num {
+  min-width: 20px;
   color: rgba(74, 59, 42, 0.6);
   font-size: 11px;
+  font-weight: 700;
   text-align: right;
 }
 
-/* Written in pen, one word after another. */
-.recovery-sheet-card-word {
+/* Handwritten in blue pen; the newest word inks in from left to right. */
+.recovery-paper-word {
+  visibility: hidden;
   color: #22408a;
-  font-style: italic;
-  font-weight: 600;
-  animation: recovery-sheet-write 220ms ease both;
-  animation-delay: calc(120ms + var(--i) * 45ms);
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
 }
 
-@keyframes recovery-sheet-write {
-  from { opacity: 0; clip-path: inset(0 100% 0 0); }
-  to { opacity: 1; clip-path: inset(0 0 0 0); }
+.recovery-paper-word.is-written {
+  visibility: visible;
 }
 
-/* Phones: three columns of four lines, so the open sheet doesn't push Andy's
-   continue arrow off the screen. */
+.recovery-paper-word.is-new {
+  animation: recovery-paper-ink 340ms linear both;
+}
+
+@keyframes recovery-paper-ink {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* The word being copied lights up on the device, then settles. */
+.hw-word-row.is-copying {
+  animation: hw-word-copying 700ms ease-out both;
+}
+
+@keyframes hw-word-copying {
+  from {
+    border-color: rgba(167, 232, 67, 0.75);
+    background: rgba(167, 232, 67, 0.3);
+    box-shadow: 0 0 10px rgba(167, 232, 67, 0.35);
+  }
+}
+
+/* The phone copy of the sheet for the word check (in Andy's bubble): hidden elsewhere. */
+.recovery-paper-compact {
+  display: none;
+}
+
+/* Phones: the device shrinks to make room for the sheet beside it. `scale` doesn't change
+   layout size, so negative margins (from its natural size, set by ScenarioBriefing) give
+   back the space it no longer fills. */
 @media (max-width: 600px) {
-  .recovery-sheet-card {
-    margin-right: 0;
-    margin-bottom: 30px;
-    padding: 8px 10px 10px;
+  .hw-copy-row {
+    gap: 12px;
   }
 
-  .recovery-sheet-card-title {
+  .hw-copy-row.has-sheet:not(.sheet-open) .hw-wallet-stage {
+    scale: 0.55;
+    transform-origin: top left;
+    margin-right: calc(var(--stage-w, 0px) * -0.45);
+    margin-bottom: calc(var(--stage-h, 0px) * -0.45);
+  }
+
+  .recovery-paper {
+    width: 176px;
+    padding: 10px 12px 12px;
+  }
+
+  .recovery-paper-title {
     margin-bottom: 4px;
-  }
-
-  .recovery-sheet-card-lines {
-    grid-template-rows: repeat(4, auto);
-    column-gap: 10px;
-    row-gap: 2px;
-  }
-
-  .recovery-sheet-card-lines li {
-    gap: 3px;
-    font-size: 12px;
-  }
-
-  .recovery-sheet-card-num {
-    min-width: 15px;
     font-size: 10px;
   }
+
+  .recovery-paper-lines li {
+    gap: 5px;
+    height: 19px;
+  }
+
+  .recovery-paper-num {
+    min-width: 16px;
+    font-size: 10px;
+  }
+
+  .recovery-paper-word {
+    font-size: 17px;
+  }
+
+  /* At the word check the device has to stay readable, so the sheet opens in Andy's bubble
+     instead of beside it: three columns of four lines, in place of his line. */
+  .hw-copy-row.sheet-open .recovery-paper {
+    display: none;
+  }
+
+  .mentor-bubble.has-sheet-card .mentor-bubble-text-wrap {
+    display: none;
+  }
+
+  .recovery-paper.recovery-paper-compact {
+    display: block;
+    width: auto;
+    margin: 6px 0 44px;
+    padding: 8px 8px 6px;
+    rotate: 0deg;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(60, 40, 20, 0.12);
+    animation-name: recovery-paper-pop;
+  }
+
+  .recovery-paper-compact .recovery-paper-lines {
+    display: grid;
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    column-gap: 8px;
+  }
+
+  .recovery-paper-compact .recovery-paper-lines li {
+    gap: 2px;
+    height: 22px;
+  }
+
+  .recovery-paper-compact .recovery-paper-num {
+    min-width: 13px;
+    font-size: 9px;
+  }
+
+  .recovery-paper-compact .recovery-paper-word {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
+
+@keyframes recovery-paper-pop {
+  from { opacity: 0; translate: 0 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .recovery-sheet-card,
-  .recovery-sheet-card-word {
+  .recovery-paper,
+  .recovery-paper-word.is-new,
+  .hw-word-row.is-copying {
     animation: none;
   }
 }
