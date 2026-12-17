@@ -1,8 +1,6 @@
 // TEST (/lesson1-test): Lesson 1 opens with the hardware wallet ("Bastion") still in its
-// retail box, seen from above. Clicking it lifts the lid off
-// toward the viewer, showing the tray: the device, a USB cable and one blank recovery
-// sheet, so Andy can point out the scam check (words already on the sheet, or a device
-// already set up).
+// retail box, seen from above. Clicking it lifts the lid off toward the viewer, showing
+// the tray: the device, a USB cable and one blank recovery sheet.
 //
 // The art is one illustration (closed box and open tray side by side) cut into two
 // same-size layers by D:\sca-testing\box\g4\cut4.js (tray device recoloured to the live
@@ -12,7 +10,7 @@
 // Lesson 1 measures `.unbox-device-spot` (the device's place in the tray art) and flies
 // the real device from there to its normal place, while UnboxGhost, a copy of the open
 // tray with the device's slot now empty (and the box's label), fades out where the box was.
-import type { CSSProperties } from 'react';
+import { forwardRef, type CSSProperties } from 'react';
 import { useI18n } from '@/lib/i18n';
 import lidImage from '@/components/unbox-lid.webp';
 import trayImage from '@/components/unbox-tray.webp';
@@ -63,19 +61,22 @@ function UnboxScene({ open, onOpen, locked }: UnboxSceneProps) {
 
   return (
     <div className="unbox-stage">
-      <div className={`unbox-scene${open ? ' is-open' : ''}${!open && !locked ? ' is-ready' : ''}`}>
-        <img
-          className="unbox-layer unbox-tray"
-          src={trayImage}
-          alt={open ? u.trayAlt : ''}
-          aria-hidden={!open}
-          draggable={false}
-        />
-        <span className="unbox-device-spot" style={spotStyle} aria-hidden="true" />
-        <img className="unbox-layer unbox-lid" src={lidImage} alt="" draggable={false} />
-        {!open && (
-          <button type="button" className="unbox-hit" onClick={onOpen} disabled={locked} aria-label={u.boxAria} />
-        )}
+      {/* The frame holds the label still while the box inside it wiggles and grows. */}
+      <div className="unbox-frame">
+        <div className={`unbox-scene${open ? ' is-open' : ''}${!open && !locked ? ' is-ready' : ''}`}>
+          <img
+            className="unbox-layer unbox-tray"
+            src={trayImage}
+            alt={open ? u.trayAlt : ''}
+            aria-hidden={!open}
+            draggable={false}
+          />
+          <span className="unbox-device-spot" style={spotStyle} aria-hidden="true" />
+          <img className="unbox-layer unbox-lid" src={lidImage} alt="" draggable={false} />
+          {!open && (
+            <button type="button" className="unbox-hit" onClick={onOpen} disabled={locked} aria-label={u.boxAria} />
+          )}
+        </div>
         <div className="hw-device-label unbox-caption">{t.common.captionHardwareWallet}</div>
       </div>
     </div>
@@ -106,22 +107,35 @@ export function SheetIcon({ className = '' }: { className?: string }) {
   );
 }
 
-/** The recovery sheet from the box, with the learner's 12 words written on its numbered lines. */
-export function RecoverySheetCard({ title, words }: { title: string; words: string[] }) {
+/**
+ * The recovery sheet from the box, beside the device: one column of 12 numbered lines, as on
+ * the tray's sheet. The first `written` words are handwritten in; while `inking` (the words
+ * are being copied), the newest one inks in.
+ */
+export const RecoverySheetPaper = forwardRef<
+  HTMLDivElement,
+  { title: string; words: string[]; written: number; inking?: boolean; className?: string }
+>(function RecoverySheetPaper({ title, words, written, inking = false, className = '' }, ref) {
   return (
-    <div className="recovery-sheet-card">
-      <div className="recovery-sheet-card-title">{title}</div>
-      <ol className="recovery-sheet-card-lines">
+    <div ref={ref} className={`recovery-paper ${className}`}>
+      <div className="recovery-paper-title">{title}</div>
+      <ol className="recovery-paper-lines">
         {words.map((word, i) => (
-          <li key={i} style={{ '--i': i } as CSSProperties}>
-            <span className="recovery-sheet-card-num">{i + 1}.</span>
+          <li key={i}>
+            <span className="recovery-paper-num">{i + 1}.</span>
             {/* The recovery words themselves are never translated. */}
-            <span className="recovery-sheet-card-word" lang="en">{word}</span>
+            <span
+              className={`recovery-paper-word${i < written ? ' is-written' : ''}${inking && i === written - 1 ? ' is-new' : ''}`}
+              lang="en"
+              aria-hidden={i >= written}
+            >
+              {word}
+            </span>
           </li>
         ))}
       </ol>
     </div>
   );
-}
+});
 
 export default UnboxScene;
