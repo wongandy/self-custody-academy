@@ -11,7 +11,7 @@
 // When Andy moves on to the power button, the live device takes off from the tray:
 // Lesson 1 measures `.unbox-device-spot` (the device's place in the tray art) and flies
 // the real device from there to its normal place, while UnboxGhost, a copy of the open
-// tray with the device's slot now empty, fades out where the box was.
+// tray with the device's slot now empty (and the box's label), fades out where the box was.
 import type { CSSProperties } from 'react';
 import { useI18n } from '@/lib/i18n';
 import lidImage from '@/components/unbox-lid.webp';
@@ -84,10 +84,12 @@ function UnboxScene({ open, onOpen, locked }: UnboxSceneProps) {
 
 /** The open tray left behind as the device flies out: its slot shows empty, and it fades away. */
 export function UnboxGhost({ style, onDone }: { style: CSSProperties; onDone: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="unbox-ghost" style={style} aria-hidden="true" onAnimationEnd={onDone}>
       <img className="unbox-layer unbox-tray" src={trayImage} alt="" draggable={false} />
       <span className="unbox-device-spot unbox-empty-slot" style={spotStyle} />
+      <div className="hw-device-label unbox-caption">{t.common.captionHardwareWallet}</div>
     </div>
   );
 }

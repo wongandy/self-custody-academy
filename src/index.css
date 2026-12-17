@@ -13183,10 +13183,6 @@ html.theme-light {
   transition: opacity 200ms ease;
 }
 
-.unbox-scene.is-open .unbox-caption {
-  opacity: 0;
-}
-
 /* Where the device sits in the tray art (DEVICE_SPOT in UnboxScene.tsx sets its box):
    measured to launch the live device from. */
 .unbox-device-spot {
