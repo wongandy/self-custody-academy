@@ -5,7 +5,7 @@ import { LESSONS, lessonPath } from '@/lib/lessons';
 import type { PageMeta } from '@/lib/pageMeta';
 import type { Dictionary } from '@/locales/en';
 
-export type Screen = 'home' | 'andy-intro' | 'path-selector' | 'roadmap' | 'scenario-1' | 'scenario-2' | 'scenario-3' | 'scenario-4' | 'scenario-5' | 'scenario-6' | 'scenario-7' | 'playground' | 'lesson1-test' | 'auth' | 'about' | 'contact' | 'donate';
+export type Screen = 'home' | 'andy-intro' | 'path-selector' | 'roadmap' | 'scenario-1' | 'scenario-2' | 'scenario-3' | 'scenario-4' | 'scenario-5' | 'scenario-6' | 'scenario-7' | 'playground' | 'auth' | 'about' | 'contact' | 'donate';
 
 export const SCENARIO_SCREENS: Screen[] = ['scenario-1', 'scenario-2', 'scenario-3', 'scenario-4', 'scenario-5', 'scenario-6', 'scenario-7'];
 
@@ -21,7 +21,6 @@ export const SCREEN_PATHS: Partial<Record<Screen, string>> = {
   // TEMPORARY: device playground, reachable only by typing the URL
   playground: '/test',
   // TEST: Lesson 1 starting with the device in a sealed box
-  'lesson1-test': '/lesson1-test',
 };
 
 // Old URLs that still open their page (the address bar then shows the new one).
@@ -62,8 +61,6 @@ export function pageMeta(screen: Screen, t: Dictionary): PageMeta {
       return { path, title: t.home.footerDonate, description: t.donate.lead };
     case 'playground':
       return { path, title: 'Device playground', noindex: true };
-    case 'lesson1-test':
-      return { path, title: 'Lesson 1 (unboxing test)', noindex: true };
     default:
       if (isLessonScreen(screen)) {
         return { path, ...t.seo.lessons[lessonNumber - 1] };

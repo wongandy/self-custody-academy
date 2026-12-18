@@ -15,6 +15,13 @@ const en = {
     nudgeLater: "We'll get to that later! For now, let's stick to the current step.",
     /** Spoken label for the inline ✓ chip on lines that show the icon without naming the button. */
     checkmarkButton: 'checkmark button',
+    // The recovery sheet from Lesson 1's box, where the learner writes their 12 words.
+    recoverySheet: {
+      title: 'Recovery sheet',
+      titlePractice: 'Practice recovery sheet',
+      show: 'Show your recovery sheet',
+      hide: 'Hide your recovery sheet',
+    },
     wrongAnswer: 'Not quite. Take another look at the choices and try again.',
     continue: 'Continue',
     completeLesson: 'Complete lesson',
@@ -368,20 +375,18 @@ const en = {
       "Let's set up your hardware wallet. Quick refresher: it's a physical device that stores the private keys to your Bitcoin.",
       'Your private keys are what let you spend your Bitcoin — whoever holds them controls it. A secure chip inside the device protects them.',
     ],
-    powerOn: "Nice hardware wallet you've got there! Click the power button{icon} to turn it on.",
+    powerOn: "Let's turn it on. Click the power button{icon}.",
     readyMenu: "We'll cover these options in later lessons. Let's wrap up for now.",
     factoryReset: "Resetting isn't part of this lesson, so let's leave it and wrap up instead.",
     booting: 'Great — the device is booting up. Hang tight for a moment.',
     menu: 'Next, create a wallet — this is where your device generates your private keys. Press the checkmark button{icon} to choose Create wallet.',
     createIntro: 'First, your device creates a 12-word recovery phrase, which your private keys come from. Press{icon} to continue.',
     createWords: [
-      'This is your 12-word recovery phrase. Write it on paper — never photograph it or type it into a computer.',
+      'This is your 12-word recovery phrase. Never photograph it or type it into a computer.',
+      'Remember the sheet from the box? Write your 12 words on it.',
       'Keep it somewhere safe and private, and never share it with anyone. Whoever gets it can steal your Bitcoin. Press{icon} to continue.',
     ],
-    createQuiz: "Now prove you wrote it down. Pick the correct word for the position shown, then press{icon}. For convenience, I've kept a copy of your words on this paper{paper}.",
-    paperWords: 'Here are your 12 words: {words}',
-    showPhrase: 'Show your paper',
-    hidePhrase: 'Hide your paper',
+    createQuiz: "Now prove you wrote it down. Pick the correct word for the position shown, then press{icon}. Check your sheet{paper} if you need it.",
     createDone: [
       "Nice work — your wallet is created! Remember, your Bitcoin doesn't live on this device. It stays on the blockchain.",
       'The device just holds the private keys that let you spend it.',
@@ -400,32 +405,25 @@ const en = {
         correctLine: 'Right. Anyone with those 12 words controls your Bitcoin.',
       },
     ],
-    // TEST (/lesson1-test): the device starts in its box.
-    unbox: {
+    // The device starts in its retail box, which the learner opens.
+    box: {
       arrive: "You've bought your first hardware wallet. Click the box to open it.",
       opened: 'Inside: your device, a USB cable and a blank recovery sheet.',
-      powerOn: "Let's turn it on. Click the power button{icon}.",
-      createWords0: 'This is your 12-word recovery phrase. Never photograph it or type it into a computer.',
-      createWordsWrite: 'Remember the sheet from the box? Write your 12 words on it.',
-      createQuiz: "Now prove you wrote it down. Pick the correct word for the position shown, then press{icon}. Check your sheet{paper} if you need it.",
       boxAria: 'Open the box',
-      sheetTitle: 'Recovery sheet',
       trayAlt: 'The open box: the device, a USB cable and a blank recovery sheet with 12 numbered lines',
-      showSheet: 'Show your recovery sheet',
-      hideSheet: 'Hide your recovery sheet',
     },
   },
 
   // Lesson 2 — Store your recovery phrase (no device: Andy reacts to hiding spots in a room).
   lesson2: {
     intro: [
-      "You wrote your recovery phrase on paper. Your device can be replaced, but those 12 words can't.",
-      'So keep them on paper only. Never take a photo of them or type them into anything.',
+      "You wrote your 12 words on your recovery sheet. Your device can be replaced, but those words can't.",
+      'So keep them on the sheet only. Never take a photo of them or type them into anything.',
     ],
     spots: {
-      intro: "Here's a typical home. Where would you keep your paper{icon}? Drag it to a spot, or tap one.",
+      intro: "Here's a typical home. Where would you keep your sheet{icon}? Drag it to a spot, or tap one.",
       roomAria: 'A room with a window, a desk, a backpack on a hook, a bookshelf, a safe and a fridge',
-      paperAria: 'Your recovery phrase paper. Drag it to a spot, or tap a spot.',
+      paperAria: 'Your recovery sheet. Drag it to a spot, or tap a spot.',
       names: {
         backpack: 'Backpack',
         fridge: 'Fridge door',
@@ -565,8 +563,8 @@ const en = {
     handover: 'First, we need a factory reset to wipe the device clean. Go to Settings to start.',
     recoverIntro: [
       'On the next screen, you will be asked to input each word of your recovery phrase.',
-      'Lost your copy? This simulation lets you view it, but in real life no one can help you if you lose it. Always keep a paper copy.',
-      'To view it, press the button with the paper symbol{icon} below my portrait.',
+      'In real life, if you lose your sheet, no one can recover your wallet for you.',
+      "Need your words? They're on your sheet{icon}.",
     ],
     recoverType: 'Type each word, or use Up/Down to pick a letter or suggested word. Press X to backspace.',
     walletMenu: 'Select Settings to reset the device to factory settings.',
@@ -580,11 +578,6 @@ const en = {
     walletRecoverDone: 'Your wallet is restored, and so is your access to that 0.1 BTC. Keep your recovery phrase safe and your Bitcoin is never lost — it works on any compatible device.',
     walletRecoverCelebrate: "Great job recovering your wallet! You just did something most Bitcoin owners never practice. Let's wrap this up!",
     walletSendBlocked: "Signing transactions isn't part of this lesson. Stick with Settings so we can reset the device and practise recovering it.",
-    words: 'Here are your 12 words: {words}',
-    wordsPractice: "Since you skipped Lesson 1, I made a practice recovery phrase for this wallet. Here are your 12 words: {words}",
-    wordsMissing: 'I could not find your simulation phrase. You may need to redo Lesson 1 to generate a new wallet.',
-    showPhrase: 'Show recovery phrase',
-    hidePhrase: 'Hide recovery phrase',
     knowledgePrompts: ['Before you go, one quick question.'],
     questions: [
       {

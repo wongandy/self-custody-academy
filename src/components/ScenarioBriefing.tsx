@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
-import { Check, CheckCircle2, ChevronRight, FileText, Power, XCircle } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Check, CheckCircle2, ChevronRight, Power, XCircle } from 'lucide-react';
 import HardwareWallet, { type ExpectedAction, type WalletPhase } from '@/components/HardwareWallet';
-import UnboxScene, { RecoverySheetPaper, SheetIcon, UnboxGhost, attachDeviceArt } from '@/components/UnboxScene';
+import UnboxScene, { UnboxGhost, attachDeviceArt } from '@/components/UnboxScene';
+import {
+  RecoverySheetPaper,
+  SheetIcon,
+  SheetRow,
+  useSheetRowShift,
+  useSheetTail,
+  type SheetMode,
+} from '@/components/RecoverySheet';
 import { getSessionMnemonic, persistMnemonic } from '@/lib/walletSession';
 import { useFitScale } from '@/lib/useFitScale';
 import { useContinueNudge } from '@/lib/useContinueNudge';
@@ -11,23 +19,21 @@ import { fmt, renderWithIcon, useI18n, withIconMark } from '@/lib/i18n';
 import { termForLine, withTerm } from '@/components/TermPopup';
 
 const NUDGE_DURATION_MS = 1250;
-// `{paper}` in a line marks the paper button's icon, next to any `{icon}` device button.
+// `{paper}` in a line marks the recovery sheet button's icon, next to any `{icon}` device button.
 // Like ICON_MARK, a single private-use character so the typewriter reveals it in one step.
 const PAPER_MARK = '';
 
 type ScenarioBriefingProps = {
   onComplete: () => void;
-  /** TEST (/lesson1-test): the device starts in a sealed box the learner opens. */
-  unboxing?: boolean;
 };
 
 // Andy's lines live in the dictionary (`lesson1`). He reads `intro` in order
-// while the device is still hidden; the power-button line (`powerOn`) always
-// comes right after them, and the wallet window appears on it. Resolving the
-// handover by structure means lines added to `intro` play first, in the spotlight.
-const POWER_ON_INDEX = en.lesson1.intro.length;
-// With `unboxing`, two box lines (arrive, opened) sit between the intro and powerOn.
-const UNBOX_LINES = 2;
+// while the device is still hidden. Then the device's box appears, closed (`box.arrive`,
+// at BOX_INDEX), and opens (`box.opened`); the power-button line (`powerOn`) comes right
+// after, as the device lifts out of the box. Resolving the steps by structure means lines
+// added to `intro` play first, in the spotlight.
+const BOX_INDEX = en.lesson1.intro.length;
+const POWER_ON_INDEX = BOX_INDEX + 2;
 const CREATE_DONE_COUNT = en.lesson1.createDone.length;
 
 type KnowledgeQuestion = {
@@ -98,7 +104,7 @@ function useTypewriter(text: string, speed = 6, resetKey = '') {
   return { displayed, done, skip };
 }
 
-function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProps) {
+function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
   const { t } = useI18n();
   const l1 = t.lesson1;
   const [introStep, setIntroStep] = useState(0);
@@ -122,7 +128,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
   // The word check lets the learner look at "their paper" (the phrase they were told
   // to write down), since in a simulation few people really write it.
   const [showingWords, setShowingWords] = useState(false);
-  // Unboxing: how many recovery words have been copied onto the sheet, and whether the sheet
+  // How many recovery words have been copied onto the sheet, and whether the sheet
   // has been put away into its button after the copying.
   const [wordsWritten, setWordsWritten] = useState(0);
   const [sheetTucked, setSheetTucked] = useState(false);
@@ -142,7 +148,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
     },
     [fitSlotRef],
   );
-  // Unboxing: where the device sat in the tray, so the live device can fly out from there.
+  // Where the device sat in the tray, so the live device can fly out from there.
   const deviceFlight = useRef<DOMRect | null>(null);
   // Where the box was on screen. The ghost is placed from it once the device is in, since the
   // slot can change size (on phones it does) when the device replaces the box.
@@ -153,32 +159,23 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
   const flipRects = useRef<{ portrait: DOMRect; bubble: DOMRect } | null>(null);
 
   const isInIntro = !introDone;
-  // The stage (box or device) appears at POWER_ON_INDEX; the power-button line comes
-  // after the box lines when unboxing. At POWER_ON_INDEX the box is closed and must be clicked.
-  const powerOnIndex = unboxing ? POWER_ON_INDEX + UNBOX_LINES : POWER_ON_INDEX;
-  const boxClosed = unboxing && isInIntro && introStep === POWER_ON_INDEX;
-  const showBox = unboxing && isInIntro && introStep < powerOnIndex && introStep >= POWER_ON_INDEX;
-  // The device stays hidden, and Andy stays in the spotlight, until his
-  // power-button line; that line is where the wallet window slides in.
-  const walletVisible = introStep >= POWER_ON_INDEX;
-  const spotlight = isInIntro && introStep < POWER_ON_INDEX;
+  // The stage (the box, then the device) appears at BOX_INDEX, where the box is closed and
+  // must be clicked; Andy stays in the spotlight until then.
+  const boxClosed = isInIntro && introStep === BOX_INDEX;
+  const showBox = isInIntro && introStep < POWER_ON_INDEX && introStep >= BOX_INDEX;
+  const walletVisible = introStep >= BOX_INDEX;
+  const spotlight = isInIntro && introStep < BOX_INDEX;
   const createDoneLastStep = createDoneStep >= CREATE_DONE_COUNT - 1;
   const currentQuizEntry = quiz[quizIndex] ?? quiz[0] ?? null;
   const currentQuizText = currentQuizEntry ? l1.questions[currentQuizEntry.question.textIndex] : null;
   const quizOptionLabel = (optionId: string) =>
     (currentQuizText?.options as Record<string, string> | undefined)?.[optionId] ?? optionId;
-  // Unboxing: the learner just took the device out, so Andy skips the "nice hardware wallet" greeting.
-  const powerOnLine = unboxing ? l1.unbox.powerOn : l1.powerOn;
-  const introMessages = unboxing
-    ? [...l1.intro, l1.unbox.arrive, l1.unbox.opened, powerOnLine]
-    : [...l1.intro, powerOnLine];
-  const createQuizLine = unboxing ? l1.unbox.createQuiz : l1.createQuiz;
-  // Unboxing: the paper is the recovery sheet from the box, by name too.
-  // Unboxing: the phrase gets its own line on the device first, then a line for copying it onto
-  // the recovery sheet from the box, then the usual "keep it safe" line.
-  const createWordsLines = unboxing
-    ? [l1.unbox.createWords0, l1.unbox.createWordsWrite, ...l1.createWords.slice(1)]
-    : l1.createWords;
+  const powerOnLine = l1.powerOn;
+  const introMessages = [...l1.intro, l1.box.arrive, l1.box.opened, powerOnLine];
+  const createQuizLine = l1.createQuiz;
+  // The phrase gets its own line on the device first, then a line for copying it onto the
+  // recovery sheet from the box, then the "keep it safe" line.
+  const createWordsLines = l1.createWords;
   const createWordsLastStep = createWordsStep >= createWordsLines.length - 1;
   const currentIntroMessage = introMessages[introStep];
   const knowledgePrompt = l1.knowledgePrompts[quizIndex] ?? l1.knowledgePrompts[0];
@@ -199,33 +196,23 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
     'reset-done': l1.factoryReset,
     'ready-menu': l1.readyMenu,
   };
-  const showPaperLabel = unboxing ? l1.unbox.showSheet : l1.showPhrase;
-  const hidePaperLabel = unboxing ? l1.unbox.hideSheet : l1.hidePhrase;
-  // Unboxing: the recovery sheet from the box sits beside the device. On Andy's second words
-  // line it comes out and the words are copied onto it ('copy'); on his next line it tucks away
-  // into its button by his portrait ('tuck'), and that button opens it beside the device ('open').
-  // Otherwise the paper only helps with the word check, as a line in Andy's bubble.
-  const copyingWords = unboxing && walletPhase === 'create-words' && createWordsStep === 1;
+  const sheetText = t.common.recoverySheet;
+  // The recovery sheet from the box sits beside the device. On Andy's second words line it
+  // comes out and the words are copied onto it ('copy'); on his next line it tucks away into
+  // its button by his portrait ('tuck'), and at the word check that button opens it ('open').
+  const copyingWords = walletPhase === 'create-words' && createWordsStep === 1;
   const paperAvailable =
-    (walletPhase === 'create-quiz' || (unboxing && walletPhase === 'create-words' && createWordsStep > 1)) &&
+    (walletPhase === 'create-quiz' || (walletPhase === 'create-words' && createWordsStep > 1)) &&
     !knowledgeCheckActive;
-  const paperWords = showingWords && paperAvailable ? getSessionMnemonic() : null;
-  const sheetMode: 'copy' | 'tuck' | 'open' | null = !unboxing
-    ? null
-    : copyingWords
-      ? 'copy'
-      : paperWords
-        ? 'open'
-        : walletPhase === 'create-words' && createWordsStep > 1 && !sheetTucked
-          ? 'tuck'
-          : null;
+  const sheetMode: SheetMode = copyingWords
+    ? 'copy'
+    : showingWords && paperAvailable
+      ? 'open'
+      : walletPhase === 'create-words' && createWordsStep > 1 && !sheetTucked
+        ? 'tuck'
+        : null;
   const sheetWords = (sheetMode && getSessionMnemonic()) || [];
-  // The recovery words themselves are never translated.
-  const paperMessage =
-    paperWords && !unboxing ? fmt(l1.paperWords, { words: paperWords.map((w, i) => `${i + 1}. ${w}`).join('  ') }) : null;
-  const baseMentorMessage = paperMessage !== null
-    ? paperMessage
-    : isInIntro
+  const baseMentorMessage = isInIntro
     ? currentIntroMessage
     : knowledgeCheckActive
       ? knowledgeFeedback === 'wrong'
@@ -247,8 +234,6 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
   const mentorMessage = withIconMark(nudgeActive ? t.common.nudge : baseMentorMessage).replace('{paper}', PAPER_MARK);
   const mentorMessageKey = nudgeActive
     ? 'nudge'
-    : paperMessage !== null
-      ? 'paper-words'
     : knowledgeCheckActive
       ? `knowledge-check-${quizIndex}-${knowledgeFeedback}-${wrongAttempt}`
       : isInIntro
@@ -292,7 +277,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
         <span style={{ whiteSpace: 'nowrap' }}>
           {before.slice(splitAt)}
           <span className="mentor-copy-button-indicator paper" aria-hidden="true">
-            {unboxing ? <SheetIcon className="sheet-icon-chip" /> : <FileText size={12} strokeWidth={2.2} />}
+            <SheetIcon className="sheet-icon-chip" />
           </span>
         </span>
         {text.slice(at + PAPER_MARK.length)}
@@ -309,7 +294,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
   const canContinue = nudgeActive
     ? false
     : isInIntro
-      ? introStep < powerOnIndex && !boxClosed && done
+      ? introStep < POWER_ON_INDEX && !boxClosed && done
       : knowledgeCheckActive
         ? false
         : walletPhase === 'create-words'
@@ -347,7 +332,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
     }
   }, [walletPhase]);
 
-  // Unboxing: once Andy's "write them on the sheet" line has typed out, the words are copied onto
+  // Once Andy's "write them on the sheet" line has typed out, the words are copied onto
   // the sheet one at a time while the same word glows on the device.
   useEffect(() => {
     if (!copyingWords || !done || wordsWritten >= sheetWords.length) return;
@@ -359,7 +344,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
     return () => window.clearTimeout(id);
   }, [copyingWords, done, wordsWritten, sheetWords.length]);
 
-  // Unboxing: on Andy's next line the written sheet shrinks into its button by his portrait.
+  // On Andy's next line the written sheet shrinks into its button by his portrait.
   useLayoutEffect(() => {
     if (sheetMode !== 'tuck') return;
     const sheet = sheetRef.current;
@@ -384,41 +369,9 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
     return () => tuck.cancel();
   }, [sheetMode]);
 
-  // Unboxing: when the sheet comes or goes, the device slides (and on phones shrinks) to make
-  // room, animated from where it was (FLIP). Positions are kept relative to the slot.
-  const stagePlace = useRef<{ x: number; y: number; w: number } | null>(null);
-  const hasSheet = sheetMode !== null;
-  useLayoutEffect(() => {
-    const row = copyRowRef.current;
-    const slot = slotNodeRef.current;
-    const stage = row?.querySelector<HTMLElement>('.hw-wallet-stage');
-    if (!row || !slot || !stage) {
-      stagePlace.current = null;
-      return;
-    }
-    // Phones shrink the device beside the sheet with `scale`, which needs its natural size
-    // to take back the space it no longer fills.
-    row.style.setProperty('--stage-w', `${stage.offsetWidth}px`);
-    row.style.setProperty('--stage-h', `${stage.offsetHeight}px`);
-    const slotRect = slot.getBoundingClientRect();
-    const rect = stage.getBoundingClientRect();
-    const now = { x: rect.left - slotRect.left, y: rect.top - slotRect.top, w: rect.width };
-    const before = stagePlace.current;
-    stagePlace.current = now;
-    if (!before || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (Math.abs(before.x - now.x) < 1 && Math.abs(before.y - now.y) < 1 && Math.abs(before.w - now.w) < 1) return;
-    const k = now.w / stage.offsetWidth || 1;
-    stage.animate(
-      [
-        {
-          transformOrigin: 'top left',
-          transform: `translate(${(before.x - now.x) / k}px, ${(before.y - now.y) / k}px) scale(${before.w / now.w})`,
-        },
-        { transformOrigin: 'top left', transform: 'none' },
-      ],
-      { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-    );
-  }, [hasSheet, showBox]);
+  useSheetTail(bubbleRef, paperButtonRef, sheetMode === 'open');
+
+  useSheetRowShift(copyRowRef, sheetMode !== null);
 
   useEffect(() => {
     if (walletPhase !== 'create-words') return;
@@ -440,10 +393,10 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
       }
       return;
     }
-    if (isInIntro && introStep < powerOnIndex) {
+    if (isInIntro && introStep < POWER_ON_INDEX) {
       if (boxClosed) return;
       const nextStep = introStep + 1;
-      if (unboxing && nextStep === powerOnIndex) {
+      if (nextStep === POWER_ON_INDEX) {
         const slot = slotNodeRef.current;
         const scene = slot?.querySelector('.unbox-scene');
         const spot = slot?.querySelector('.unbox-device-spot');
@@ -453,7 +406,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
           setDeviceFlew(true);
         }
       }
-      if (nextStep === POWER_ON_INDEX && portraitRef.current && bubbleRef.current) {
+      if (nextStep === BOX_INDEX && portraitRef.current && bubbleRef.current) {
         flipRects.current = {
           portrait: portraitRef.current.getBoundingClientRect(),
           bubble: bubbleRef.current.getBoundingClientRect(),
@@ -575,7 +528,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
     return () => window.removeEventListener('keydown', handleKeyDown);
   });
 
-  // Unboxing: the live device starts exactly over its picture in the tray, in three beats:
+  // The live device starts exactly over its picture in the tray, in three beats:
   // it lifts a little out of its slot, swaps from the drawn device to the live one while
   // still small (the two aren't drawn quite alike, and at tray size that can't be seen),
   // then grows into place.
@@ -684,15 +637,14 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
             {showBox ? (
               <UnboxScene open={!boxClosed} locked={!done} onOpen={() => setIntroStep((step) => step + 1)} />
             ) : (
-            <CopyRow
-              enabled={unboxing}
+            <SheetRow
               rowRef={copyRowRef}
               sheetMode={sheetMode}
               sheet={
                 sheetMode && (
                   <RecoverySheetPaper
                     ref={sheetRef}
-                    title={l1.unbox.sheetTitle}
+                    title={sheetText.title}
                     words={sheetWords}
                     written={sheetMode === 'copy' ? wordsWritten : sheetWords.length}
                     inking={sheetMode === 'copy'}
@@ -714,7 +666,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
               onIdlePress={pointToContinue}
               highlightWord={copyingWords && wordsWritten > 0 ? wordsWritten - 1 : undefined}
             />
-            </CopyRow>
+            </SheetRow>
             )}
             {boxGhost && !showBox && <UnboxGhost style={boxGhost} onDone={() => setBoxGhost(null)} />}
           </div>
@@ -737,10 +689,10 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
                   setSheetTucked(true);
                   setShowingWords((prev) => !prev);
                 }}
-                aria-label={showingWords ? hidePaperLabel : showPaperLabel}
-                title={showingWords ? hidePaperLabel : showPaperLabel}
+                aria-label={showingWords ? sheetText.hide : sheetText.show}
+                title={showingWords ? sheetText.hide : sheetText.show}
               >
-                {unboxing ? <SheetIcon /> : <FileText size={18} strokeWidth={2.2} />}
+                <SheetIcon />
               </button>
             )}
           </div>
@@ -756,7 +708,7 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
               {sheetMode === 'open' && (
                 <RecoverySheetPaper
                   className="recovery-paper-compact"
-                  title={l1.unbox.sheetTitle}
+                  title={sheetText.title}
                   words={sheetWords}
                   written={sheetWords.length}
                 />
@@ -843,29 +795,3 @@ function ScenarioBriefing({ onComplete, unboxing = false }: ScenarioBriefingProp
 }
 
 export default ScenarioBriefing;
-
-/**
- * Unboxing only: puts the device in a row with the recovery sheet beside it. Without
- * `enabled` the device renders exactly as before, with no wrapper.
- */
-function CopyRow({
-  enabled,
-  rowRef,
-  sheetMode,
-  sheet,
-  children,
-}: {
-  enabled: boolean;
-  rowRef: Ref<HTMLDivElement>;
-  sheetMode: 'copy' | 'tuck' | 'open' | null;
-  sheet: ReactNode;
-  children: ReactNode;
-}) {
-  if (!enabled) return <>{children}</>;
-  return (
-    <div ref={rowRef} className={`hw-copy-row${sheetMode ? ` has-sheet sheet-${sheetMode}` : ''}`}>
-      {children}
-      {sheet}
-    </div>
-  );
-}
