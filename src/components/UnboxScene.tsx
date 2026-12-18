@@ -1,4 +1,4 @@
-// TEST (/lesson1-test): Lesson 1 opens with the hardware wallet ("Bastion") still in its
+// Lesson 1 opens with the hardware wallet ("Bastion") still in its
 // retail box, seen from above. Clicking it lifts the lid off toward the viewer, showing
 // the tray: the device, a USB cable and one blank recovery sheet.
 //
@@ -10,7 +10,7 @@
 // Lesson 1 measures `.unbox-device-spot` (the device's place in the tray art) and flies
 // the real device from there to its normal place, while UnboxGhost, a copy of the open
 // tray with the device's slot now empty (and the box's label), fades out where the box was.
-import { forwardRef, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { useI18n } from '@/lib/i18n';
 import lidImage from '@/components/unbox-lid.webp';
 import trayImage from '@/components/unbox-tray.webp';
@@ -57,7 +57,7 @@ type UnboxSceneProps = {
 
 function UnboxScene({ open, onOpen, locked }: UnboxSceneProps) {
   const { t } = useI18n();
-  const u = t.lesson1.unbox;
+  const u = t.lesson1.box;
 
   return (
     <div className="unbox-stage">
@@ -94,48 +94,5 @@ export function UnboxGhost({ style, onDone }: { style: CSSProperties; onDone: ()
     </div>
   );
 }
-
-/** A tiny drawing of the recovery sheet from the box, for the button and chip that open it. */
-export function SheetIcon({ className = '' }: { className?: string }) {
-  return (
-    <span className={`sheet-icon ${className}`} aria-hidden="true">
-      <span className="sheet-icon-title" />
-      <span className="sheet-icon-line" />
-      <span className="sheet-icon-line" />
-      <span className="sheet-icon-line" />
-    </span>
-  );
-}
-
-/**
- * The recovery sheet from the box, beside the device: one column of 12 numbered lines, as on
- * the tray's sheet. The first `written` words are handwritten in; while `inking` (the words
- * are being copied), the newest one inks in.
- */
-export const RecoverySheetPaper = forwardRef<
-  HTMLDivElement,
-  { title: string; words: string[]; written: number; inking?: boolean; className?: string }
->(function RecoverySheetPaper({ title, words, written, inking = false, className = '' }, ref) {
-  return (
-    <div ref={ref} className={`recovery-paper ${className}`}>
-      <div className="recovery-paper-title">{title}</div>
-      <ol className="recovery-paper-lines">
-        {words.map((word, i) => (
-          <li key={i}>
-            <span className="recovery-paper-num">{i + 1}.</span>
-            {/* The recovery words themselves are never translated. */}
-            <span
-              className={`recovery-paper-word${i < written ? ' is-written' : ''}${inking && i === written - 1 ? ' is-new' : ''}`}
-              lang="en"
-              aria-hidden={i >= written}
-            >
-              {word}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-});
 
 export default UnboxScene;

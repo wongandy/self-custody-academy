@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Check, ChevronRight, FileText } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import HardwareWallet, { type WalletPhase, type ExpectedAction } from '@/components/HardwareWallet';
+import { RecoverySheetPaper, SheetIcon, SheetRow, useSheetRowShift, useSheetTail } from '@/components/RecoverySheet';
 import { loadMnemonic, persistMnemonic } from '@/lib/walletSession';
 import { generateMnemonic } from '@/lib/bip39';
 import andyPortrait from '@/components/Andy.webp';
@@ -113,6 +114,8 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
   const deviceAreaRef = useFitScale();
   const bubbleRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const sheetRowRef = useRef<HTMLDivElement>(null);
+  const paperButtonRef = useRef<HTMLButtonElement>(null);
   const flipRects = useRef<{ portrait: DOMRect; bubble: DOMRect } | null>(null);
 
   // True when Lesson 1 was skipped and we made a fresh practice phrase for this lesson.
@@ -164,10 +167,6 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
             : `wallet-${walletPhase}`;
 
   const recoverIntroMessage = l3.recoverIntro[recoverIntroStep] ?? '';
-  // The recovery words themselves are never translated.
-  const wordsMessage = expectedMnemonic
-    ? fmt(practicePhrase ? l3.wordsPractice : l3.words, { words: expectedMnemonic.map((w, i) => `${i + 1}. ${w}`).join('  ') })
-    : l3.wordsMissing;
 
   const baseMentorMessage = introDone
     ? (MENTOR_MESSAGES[walletStateKey] ?? MENTOR_MESSAGES['wallet-menu'])
@@ -177,9 +176,7 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
     ? t.common.nudge
     : check.active
       ? check.mentorLine
-    : showingWords
-      ? wordsMessage
-      : isInRecoverIntro
+    : isInRecoverIntro
         ? recoverIntroMessage
         : isInRecoverType
           ? l3.recoverType
@@ -189,9 +186,7 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
     ? 'nudge'
     : check.active
       ? check.mentorKey
-      : showingWords
-        ? 'words'
-        : introDone
+      : introDone
           ? `${walletStateKey}-${recoverIntroStep}`
           : `intro-${introStep}`;
   const { displayed, done, skip } = useTypewriter(mentorMessage, 6, bubbleKey);
@@ -200,7 +195,7 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
 
   // Lines mark where a button icon goes with `{icon}`; it appears once typing reaches it.
   // The settings and reset-warning lines point at the device's checkmark (named only by the chip, so it carries
-  // a spoken label); the recovery-phrase line points at the paper button below the portrait.
+  // a spoken label); the recovery-phrase line points at the sheet button below the portrait.
   const checkmarkLine =
     mentorMessage === withIconMark(l3.walletSettings) ||
     mentorMessage === withIconMark(l3.walletResetWarn);
@@ -213,7 +208,7 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
         </span>
       ) : (
         <span className="mentor-copy-button-indicator paper" aria-hidden="true">
-          <FileText size={12} strokeWidth={2.2} />
+          <SheetIcon className="sheet-icon-chip" />
         </span>
       ),
     );
@@ -418,6 +413,12 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
   }, [paperEnabled]);
 
   const showPaperButton = !check.active && (isInRecoverType || (isInRecoverIntro && recoverIntroStep === recoverIntroFinal));
+  // The recovery sheet opens beside the device (on phones, in Andy's bubble, pointing at its button).
+  const sheetOpen = showPaperButton && showingWords && expectedMnemonic !== null;
+  const sheetText = t.common.recoverySheet;
+  const sheetTitle = practicePhrase ? sheetText.titlePractice : sheetText.title;
+  useSheetTail(bubbleRef, paperButtonRef, sheetOpen);
+  useSheetRowShift(sheetRowRef, sheetOpen);
   const walletLocked = (isInRecoverIntro || recoveryDone) && !nudgeActive;
   // The wallet ignores input while Andy is still talking, and while the
   // continue button is the only expected action.
@@ -430,6 +431,11 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
         {walletVisible && !check.active && (
           <div ref={deviceAreaRef} className="recover-device-area fit-slot">
             <div className="recover-device-enter">
+              <SheetRow
+                rowRef={sheetRowRef}
+                sheetMode={sheetOpen ? 'open' : null}
+                sheet={sheetOpen && <RecoverySheetPaper title={sheetTitle} words={expectedMnemonic} written={expectedMnemonic.length} />}
+              >
               <HardwareWallet
                 mode="withdraw"
                 initialPhase="menu"
@@ -445,6 +451,7 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
                 onPhaseChange={handlePhaseChange}
                 onMenuSelectionChange={handleMenuSelectionChange}
               />
+              </SheetRow>
             </div>
           </div>
         )}
@@ -458,24 +465,38 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
             <div className="mentor-portrait-badge">Andy</div>
             {showPaperButton && (
               <button
+                ref={paperButtonRef}
                 className={`paper-reveal-btn paper-reveal-pop ${showingWords ? 'active' : 'paper-reveal-pulse'}`}
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handlePaperClick}
-                aria-label={showingWords ? l3.hidePhrase : l3.showPhrase}
-                title={showingWords ? l3.hidePhrase : l3.showPhrase}
+                disabled={!expectedMnemonic}
+                aria-label={showingWords ? sheetText.hide : sheetText.show}
+                title={showingWords ? sheetText.hide : sheetText.show}
               >
-                <FileText size={18} strokeWidth={2.2} />
+                <SheetIcon />
               </button>
             )}
           </div>
           <div
             ref={bubbleRef}
-            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}`}
+            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}${sheetOpen ? ' has-sheet-card' : ''}`}
             onClick={handleContinue}
           >
             <div className="mentor-bubble-content" key={bubbleKey}>
               <span className="mentor-bubble-name">Andy</span>
+              {/* Phones only (CSS): the sheet opens here, so the device keeps its full size.
+                  Reading it is not a tap to continue. */}
+              {sheetOpen && (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <RecoverySheetPaper
+                    className="recovery-paper-compact"
+                    title={sheetTitle}
+                    words={expectedMnemonic}
+                    written={expectedMnemonic.length}
+                  />
+                </div>
+              )}
               <div className="mentor-bubble-text-wrap">
                 <p className="mentor-bubble-text-ghost">{renderMentorText(mentorMessage)}</p>
                 <p className="mentor-bubble-text">

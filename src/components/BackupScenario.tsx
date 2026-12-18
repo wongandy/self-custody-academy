@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { ChevronRight, FileText } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import { SheetIcon } from '@/components/RecoverySheet';
 import andyPortrait from '@/components/Andy.webp';
 import roomWide from '@/components/backup-room.webp';
 import roomTall from '@/components/backup-room-portrait.webp';
@@ -11,7 +12,7 @@ import { useMediaQuery } from '@/lib/useMediaQuery';
 import { KnowledgeCheckCard, KnowledgeCheckKicker, useKnowledgeCheck, type KnowledgeQuestion } from '@/components/KnowledgeCheck';
 
 // Lesson 2 — Store your recovery phrase. No device: after a short intro, Andy shows
-// a room, and the learner puts their recovery-phrase paper (the button under his
+// a room, and the learner puts their recovery sheet (the button under his
 // portrait, as in Lesson 5) somewhere: drag it onto a spot, or tap the spot. Andy
 // reacts to each spot; the paper springs back from every spot but the safe, where
 // it stays and Continue unlocks.
@@ -139,7 +140,7 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
     renderWithIcon(
       text,
       <span className="mentor-copy-button-indicator paper" aria-hidden="true">
-        <FileText size={12} strokeWidth={2.2} />
+        <SheetIcon className="sheet-icon-chip" />
       </span>,
     );
 
@@ -420,7 +421,7 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
                 aria-label={l.spots.paperAria}
                 title={l.spots.paperAria}
               >
-                <FileText size={18} strokeWidth={2.2} />
+                <SheetIcon />
               </button>
             )}
           </div>
@@ -457,7 +458,7 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
           style={{ left: ghost.x, top: ghost.y, transitionDuration: ghost.fly ? `${reduceMotion() ? 0 : FLY_MS}ms` : '0ms' }}
           aria-hidden="true"
         >
-          <FileText size={18} strokeWidth={2.2} />
+          <SheetIcon className="sheet-icon-big" />
         </div>
       )}
     </main>
@@ -515,7 +516,7 @@ function SpotsScene({
         })}
         {placed && (
           <span className="bk-paper-placed" style={{ left: `${keeper.x}%`, top: `${keeper.y}%` }} aria-hidden="true">
-            <FileText size={16} strokeWidth={2.2} />
+            <SheetIcon className="sheet-icon-big" />
           </span>
         )}
       </div>

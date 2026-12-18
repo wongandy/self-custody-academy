@@ -303,7 +303,7 @@ function App() {
   }, [signOut]);
 
   // The playground gets the lesson header and leave dialog too, though it isn't a lesson.
-  const isInScenario = isLessonScreen(screen) || screen === 'playground' || screen === 'lesson1-test';
+  const isInScenario = isLessonScreen(screen) || screen === 'playground';
 
   // Lessons don't save mid-way, so leaving one from the menu asks first, like the back arrow.
   const openFromAccountMenu = (target: Screen) => {
@@ -316,7 +316,7 @@ function App() {
     setScreen(target);
   };
   // Lesson shown beside the back button (not on the temporary playground).
-  const headerLesson = isLessonScreen(screen) ? SCENARIO_SCREENS.indexOf(screen) + 1 : screen === 'lesson1-test' ? 1 : null;
+  const headerLesson = isLessonScreen(screen) ? SCENARIO_SCREENS.indexOf(screen) + 1 : null;
   const headerLabel = headerLesson !== null
     ? { n: headerLesson, title: t.roadmap.titles[headerLesson - 1] }
     : null;
@@ -565,9 +565,6 @@ function App() {
           onComplete={() => handleScenarioComplete(7)}
         />
       )}
-
-      {/* TEST: Lesson 1 with the unboxing intro (not saved as progress) */}
-      {screen === 'lesson1-test' && <ScenarioBriefing key={lessonRun} unboxing onComplete={goToRoadmap} />}
 
       {/* TEMPORARY: device playground (not saved as progress) */}
       {screen === 'playground' && <DevicePlayground />}

@@ -12675,31 +12675,19 @@ html.theme-light {
   z-index: 60;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  color: #b4630b;
-  border: 1.5px solid #2b2118;
-  border-radius: 8px;
-  background: #fffaf0;
-  box-shadow: 0 6px 18px rgba(43, 33, 24, 0.28);
+  filter: drop-shadow(0 6px 10px rgba(43, 33, 24, 0.3));
   transform: translate(-50%, -50%) rotate(-6deg);
   pointer-events: none;
   transition-property: left, top;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The paper at rest in the safe, tucked against its marker. */
+/* The sheet at rest in the safe, tucked against its marker. */
 .bk-paper-placed {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  color: #b4630b;
-  border: 1.5px solid #2b2118;
-  border-radius: 7px;
-  background: #fffaf0;
-  box-shadow: 0 2px 6px rgba(43, 33, 24, 0.25);
+  filter: drop-shadow(0 2px 4px rgba(43, 33, 24, 0.3));
   transform: translate(10px, -34px) rotate(-6deg);
   pointer-events: none;
   animation: bk-paper-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -13080,7 +13068,7 @@ html.theme-light {
   }
 }
 
-/* ── TEST: Lesson 1 unboxing (/lesson1-test) ──
+/* ── Lesson 1 box, and the recovery sheet (Lessons 1, 2 and 5) ──
    The device's retail box, seen from above: the lid (unbox-lid.webp) sits exactly over
    the open tray (unbox-tray.webp). Opening lifts the lid toward the viewer. */
 .unbox-stage {
@@ -13240,8 +13228,8 @@ html.theme-light {
   to { opacity: 0; scale: 0.94; }
 }
 
-/* The recovery sheet from the box, later in the lesson: a tiny drawing of it on the button
-   and chip that open it, and the sheet itself (paper, so cream in both themes) with the
+/* The recovery sheet from Lesson 1's box: a tiny drawing of it on the button and chip that
+   open it (and Lesson 2's sheet to place), and the sheet itself (paper, so cream in both themes) with the
    learner's words written on its lines. */
 .sheet-icon {
   display: inline-flex;
@@ -13268,6 +13256,20 @@ html.theme-light {
   background: rgba(91, 74, 54, 0.55);
 }
 
+/* Lesson 2: the sheet in hand while it's dragged or flown, and at rest in the safe. */
+.sheet-icon-big {
+  gap: 3px;
+  width: 22px;
+  height: 28px;
+  padding: 4px 4px 0;
+  border-radius: 2px;
+}
+
+.sheet-icon-big .sheet-icon-title {
+  height: 3px;
+  margin: 0 3px 1px;
+}
+
 .sheet-icon-chip {
   gap: 1px;
   width: 10px;
@@ -13280,8 +13282,8 @@ html.theme-light {
   margin-bottom: 0;
 }
 
-/* The device and the recovery sheet side by side while the words are copied onto it, and
-   at the word check (ScenarioBriefing's CopyRow; unboxing only). */
+/* The device and the recovery sheet side by side (RecoverySheet.tsx's SheetRow): while the
+   words are copied onto it in Lesson 1, and when it's opened from its button (Lessons 1 and 5). */
 .hw-copy-row {
   display: flex;
   align-items: center;
@@ -13386,8 +13388,9 @@ html.theme-light {
 }
 
 /* Phones: the device shrinks to make room for the sheet beside it. `scale` doesn't change
-   layout size, so negative margins (from its natural size, set by ScenarioBriefing) give
-   back the space it no longer fills. */
+   layout size, so a negative margin (from its natural size, set by useSheetRowShift) gives
+   back the width it no longer fills. Its height stays, so Andy doesn't move: the device is
+   centred in it (`translate`, which the slide's `transform` animation leaves alone). */
 @media (max-width: 600px) {
   .hw-copy-row {
     gap: 12px;
@@ -13397,7 +13400,7 @@ html.theme-light {
     scale: 0.55;
     transform-origin: top left;
     margin-right: calc(var(--stage-w, 0px) * -0.45);
-    margin-bottom: calc(var(--stage-h, 0px) * -0.45);
+    translate: 0 calc(var(--stage-h, 0px) * 0.225);
   }
 
   .recovery-paper {
@@ -13430,14 +13433,22 @@ html.theme-light {
     display: none;
   }
 
-  .mentor-bubble.has-sheet-card .mentor-bubble-text-wrap {
+  /* Open here, the bubble is the sheet button's popover rather than Andy talking: no name,
+     no continue arrow, and its tail points at the button (ScenarioBriefing sets --tail-top). */
+  .mentor-bubble.has-sheet-card .mentor-bubble-text-wrap,
+  .mentor-bubble.has-sheet-card .mentor-bubble-name,
+  .mentor-bubble.has-sheet-card .bubble-next {
     display: none;
+  }
+
+  .mentor-bubble.has-sheet-card::before {
+    top: var(--tail-top, 18px);
   }
 
   .recovery-paper.recovery-paper-compact {
     display: block;
     width: auto;
-    margin: 6px 0 44px;
+    margin: 2px 0;
     padding: 8px 8px 6px;
     rotate: 0deg;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(60, 40, 20, 0.12);
