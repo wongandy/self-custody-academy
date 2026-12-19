@@ -205,7 +205,7 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter') return;
+      if (e.key !== 'Enter' && e.key !== ' ') return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
       if (target?.closest('.bk-spot, .bk-paper-drag')) return;
