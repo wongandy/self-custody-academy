@@ -372,21 +372,21 @@ const en = {
   // Lesson 1 — Set up hardware wallet (Andy)
   lesson1: {
     intro: [
-      "Let's set up your hardware wallet. Quick refresher: it's a physical device that stores the private keys to your Bitcoin.",
+      "Let me teach you how to set up your new hardware wallet. It's a physical device that stores the private keys to your Bitcoin.",
       'Your private keys are what let you spend your Bitcoin — whoever holds them controls it. A secure chip inside the device protects them.',
     ],
-    powerOn: "Let's turn it on. Click the power button{icon}.",
+    powerOn: "Let's turn the device on. Click the power button{icon}.",
     readyMenu: "We'll cover these options in later lessons. Let's wrap up for now.",
     factoryReset: "Resetting isn't part of this lesson, so let's leave it and wrap up instead.",
     booting: 'Great — the device is booting up. Hang tight for a moment.',
-    menu: 'Next, create a wallet — this is where your device generates your private keys. Press the checkmark button{icon} to choose Create wallet.',
-    createIntro: 'First, your device creates a 12-word recovery phrase, which your private keys come from. Press{icon} to continue.',
+    menu: 'Next, create a wallet — this is where your device generates your private keys. Press the checkmark button{icon} to confirm.',
+    createIntro: 'First, your device creates a 12-word recovery phrase, which your private keys come from.',
     createWords: [
-      'This is your 12-word recovery phrase. Never photograph it or type it into a computer.',
-      'Remember the sheet from the box? Write your 12 words on it.',
-      'Keep it somewhere safe and private, and never share it with anyone. Whoever gets it can steal your Bitcoin. Press{icon} to continue.',
+      'This is your recovery phrase. If your device is ever lost or broken, these words let you recover your Bitcoin.',
+      'Remember the sheet from the box? Write the words on it. Never photograph them or type them into a computer.',
+      'Keep it somewhere safe and private, and never share it with anyone. Whoever gets it can steal your Bitcoin.',
     ],
-    createQuiz: "Now prove you wrote it down. Pick the correct word for the position shown, then press{icon}. Check your sheet{paper} if you need it.",
+    createQuiz: "Pick the right word for each position shown, then press{icon}. Check your sheet{paper} if needed.",
     createDone: [
       "Nice work — your wallet is created! Remember, your Bitcoin doesn't live on this device. It stays on the blockchain.",
       'The device just holds the private keys that let you spend it.',
@@ -407,7 +407,7 @@ const en = {
     ],
     // The device starts in its retail box, which the learner opens.
     box: {
-      arrive: "You've bought your first hardware wallet. Click the box to open it.",
+      arrive: "Time to unbox it. Click the box.",
       opened: 'Inside: your device, a USB cable and a blank recovery sheet.',
       boxAria: 'Open the box',
       trayAlt: 'The open box: the device, a USB cable and a blank recovery sheet with 12 numbered lines',

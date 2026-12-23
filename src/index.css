@@ -13361,7 +13361,7 @@ html.theme-light {
 }
 
 .recovery-paper-word.is-new {
-  animation: recovery-paper-ink 340ms linear both;
+  animation: recovery-paper-ink 270ms linear both;
 }
 
 @keyframes recovery-paper-ink {
