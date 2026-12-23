@@ -13501,3 +13501,540 @@ html.theme-light {
     opacity: 0;
   }
 }
+
+/* ── Common mistakes: Case 1, the pre-filled sheet (/common-mistakes-test) ── */
+
+.mc-stage-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  /* As tall as the open box, so the bubble stays put when the end card replaces it. */
+  min-height: 474px;
+}
+
+/* Words someone already wrote on the tray's sheet, one on each ruled line. */
+.unbox-sheet-words {
+  position: absolute;
+  container-type: size;
+  pointer-events: none;
+}
+
+.unbox-sheet-words > span {
+  position: absolute;
+  left: 22%;
+  translate: 0 -88%;
+  color: #22408a;
+  font-family: 'Caveat', cursive;
+  font-size: 7.4cqh;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Bigger than in Lesson 1, so the words on the tray's sheet can be read. */
+.mc-box {
+  zoom: 1.3;
+}
+
+/* The choices take Andy's place below the box while the learner decides. */
+.mc-choices {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+  animation: knowledge-check-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mc-choices-ask {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.mc-choices-buttons {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.mc-choices-buttons > button {
+  flex: 1;
+  align-self: stretch;
+  justify-content: center;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Marks the sheet once Andy explains. */
+.mc-items {
+  position: absolute;
+  inset: 0;
+}
+
+.mc-item {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px dashed transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: transparent;
+}
+
+.mc-item.is-wrong {
+  border: 2px solid var(--danger);
+  background: rgba(198, 40, 40, 0.18);
+  color: var(--danger);
+}
+
+.mc-item.is-right {
+  border: 2px solid #2e9d5b;
+  background: rgba(46, 157, 91, 0.12);
+  color: #2e9d5b;
+}
+
+.mc-item svg {
+  /* In the corner, clear of the words on the sheet. */
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+  background: #fff;
+  border-radius: 50%;
+}
+
+.mc-choices .knowledge-check-option {
+  background: var(--panel-strong);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.mc-end-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 280px;
+  padding: 26px 32px 24px;
+  border: 1px solid rgba(241, 189, 105, 0.24);
+  border-radius: 18px;
+  background: var(--panel-strong);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+  text-align: center;
+  animation: knowledge-check-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mc-end-icon {
+  color: var(--gold-light);
+}
+
+.mc-end-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.mc-end-card .knowledge-check-submit {
+  align-self: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-choices,
+  .mc-end-card {
+    animation: none;
+  }
+}
+
+/* Phones: the box fits the width; the choices sit under it, in Andy's place. */
+@media (max-width: 600px) {
+  .mc-stage-inner {
+    min-height: 0;
+    padding-bottom: 14px;
+  }
+
+  .mc-box {
+    zoom: 1.15;
+  }
+
+  .mc-box .unbox-stage {
+    min-height: 0;
+  }
+}
+
+/* Short phones: smaller box, so Andy's bubble still fits without scrolling. */
+@media (max-width: 600px) and (max-height: 720px) {
+  .mc-box {
+    zoom: 0.85;
+  }
+}
+
+/* ── Common mistakes: Case 2, the fake support message (/common-mistakes-2-test) ── */
+
+.mc2-stage {
+  gap: 14px;
+}
+
+.mc2-setup {
+  max-width: 420px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.mc2-phone {
+  width: 320px;
+  height: 580px;
+}
+
+.mc2-screen {
+  background: #f4f1ea;
+}
+
+.mc2-screen .withdraw-phone-statusbar {
+  color: #6b6458;
+  padding-top: 6px;
+}
+
+.mc2-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+
+.mc2-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2f6fd6;
+  color: #fff;
+  font-weight: 800;
+}
+
+.mc2-sender {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  color: #1d1d1f;
+}
+
+.mc2-sender strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.mc2-sender small {
+  color: #2e9d5b;
+  font-size: 10px;
+}
+
+.mc2-badge {
+  color: #2f6fd6;
+}
+
+.mc2-chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  /* Newest message at the bottom, like a real chat; the oldest scroll off the top. */
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.mc2-msg-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  animation: knowledge-check-in 300ms ease both;
+}
+
+.mc2-msg {
+  max-width: 88%;
+  padding: 8px 11px;
+  border-radius: 4px 14px 14px 14px;
+  background: #fff;
+  color: #1d1d1f;
+  font-size: 12.5px;
+  line-height: 1.4;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  overflow-wrap: anywhere;
+}
+
+.mc2-msg.is-flagged {
+  box-shadow: 0 0 0 2px #c62828;
+}
+
+.mc2-flag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #c62828;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  animation: knowledge-check-in 300ms ease both;
+}
+
+.mc2-typing {
+  display: inline-flex;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.mc2-typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b5aea2;
+  animation: mc2-typing 1s infinite ease-in-out;
+}
+
+.mc2-typing span:nth-child(2) { animation-delay: 0.15s; }
+.mc2-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes mc2-typing {
+  0%, 60%, 100% { opacity: 0.35; translate: 0 0; }
+  30% { opacity: 1; translate: 0 -3px; }
+}
+
+.mc2-system {
+  align-self: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.07);
+  color: #6b6458;
+  font-size: 10.5px;
+}
+
+/* The learner's replies: chips at the bottom of the chat, where a keyboard would be. */
+.mc2-replies {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 10px 12px 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+
+.mc2-reply {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 9px;
+  border: 1px solid #2f6fd6;
+  border-radius: 14px;
+  line-height: 1.25;
+  text-align: center;
+  background: #fff;
+  color: #2f6fd6;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mc2-reply:hover:not(:disabled) {
+  background: rgba(47, 111, 214, 0.08);
+}
+
+.mc2-reply.is-wrong {
+  border-color: #c62828;
+  color: #c62828;
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.mc2-reply.is-right {
+  grid-column: 1 / -1;
+  border-color: #2e9d5b;
+  background: rgba(46, 157, 91, 0.1);
+  color: #2e9d5b;
+}
+
+.mc2-mentor-in {
+  animation: knowledge-check-in 360ms ease both;
+}
+
+/* Common mistakes, Case 3: the lookalike address (PROTOTYPE) */
+.mc3-tx-table td.mc3-tx-addr-cell {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.mc3-tx-addr {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Never shorten an address: the full 42 characters, small and monospaced */
+.mc3-tx-addr-text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 5px;
+  max-width: 190px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.mc3-tx-own {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.mc3-copy {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mc3-copy:hover:not(:disabled) {
+  border-color: var(--accent, #a7e843);
+}
+
+.mc3-copy:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.mc3-copy.is-copied {
+  opacity: 1;
+  color: #a7e843;
+  border-color: #a7e843;
+}
+
+.mc3-payto {
+  display: flex;
+  gap: 8px;
+}
+
+.mc3-payto .tx-sim-addr {
+  flex: 1;
+  min-width: 0;
+}
+
+.mc3-paste {
+  flex: none;
+  width: auto;
+  padding: 0 12px;
+}
+
+.wallet-nav-item.mc3-pulse {
+  animation: mc3-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes mc3-pulse {
+  50% {
+    box-shadow: 0 0 0 3px rgba(167, 232, 67, 0.45);
+  }
+}
+
+.mc3-hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.mc3-compare {
+  display: grid;
+  align-content: center;
+  align-self: center;
+  height: auto;
+  gap: 18px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface, transparent);
+}
+
+.mc3-compare-row {
+  display: grid;
+  gap: 6px;
+}
+
+.mc3-compare-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.mc3-compare-addr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 18px;
+}
+
+.mc3-diff {
+  color: #ff6b5e;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .mc3-compare-addr {
+    font-size: 15px;
+  }
+
+  /* Phones: no room for the date; value and the full address fit side by side. */
+  .mc3-tx-table th:first-child,
+  .mc3-tx-table td:first-child {
+    display: none;
+  }
+
+  .mc3-tx-table th,
+  .mc3-tx-table td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .mc3-tx-addr-text {
+    max-width: 150px;
+  }
+}
+
+/* PROTOTYPE: Common mistakes, Case 4 (the wrong word). Light mode only. */
+.mc4-row {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.hw-btn-enter.mc4-pulse {
+  animation: mc3-pulse 1.2s ease-in-out infinite;
+}
+
+.mc4-paper-marked li:nth-child(8) {
+  border-radius: 4px;
+  background: rgba(220, 38, 38, 0.14);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.75);
+}
+
+.hw-word-row.mc4-word-right {
+  border-color: rgba(167, 232, 67, 0.75);
+  background: rgba(167, 232, 67, 0.3);
+}

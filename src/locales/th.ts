@@ -652,6 +652,13 @@ const th: Dictionary = {
     ],
   },
 
+  commonMistakes: {
+    section: 'ข้อผิดพลาดที่พบบ่อย',
+    case1: {
+      title: 'ซื้อออนไลน์',
+    },
+  },
+
   terms: {
     close: 'ปิด',
     gotIt: 'เข้าใจแล้ว',

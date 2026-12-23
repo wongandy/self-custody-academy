@@ -5,7 +5,7 @@ import { LESSONS, lessonPath } from '@/lib/lessons';
 import type { PageMeta } from '@/lib/pageMeta';
 import type { Dictionary } from '@/locales/en';
 
-export type Screen = 'home' | 'andy-intro' | 'path-selector' | 'roadmap' | 'scenario-1' | 'scenario-2' | 'scenario-3' | 'scenario-4' | 'scenario-5' | 'scenario-6' | 'scenario-7' | 'playground' | 'auth' | 'about' | 'contact' | 'donate';
+export type Screen = 'home' | 'andy-intro' | 'path-selector' | 'roadmap' | 'scenario-1' | 'scenario-2' | 'scenario-3' | 'scenario-4' | 'scenario-5' | 'scenario-6' | 'scenario-7' | 'playground' | 'mistake-test' | 'mistake-2-test' | 'mistake-3-test' | 'mistake-4-test' | 'auth' | 'about' | 'contact' | 'donate';
 
 export const SCENARIO_SCREENS: Screen[] = ['scenario-1', 'scenario-2', 'scenario-3', 'scenario-4', 'scenario-5', 'scenario-6', 'scenario-7'];
 
@@ -20,7 +20,14 @@ export const SCREEN_PATHS: Partial<Record<Screen, string>> = {
   donate: '/tip-jar',
   // TEMPORARY: device playground, reachable only by typing the URL
   playground: '/test',
-  // TEST: Lesson 1 starting with the device in a sealed box
+  // TEST: Common mistakes, Case 1 (the pre-filled recovery sheet), reachable only by typing the URL
+  'mistake-test': '/common-mistakes-test',
+  // TEST (prototype): Common mistakes, Case 2 (the fake support message)
+  'mistake-2-test': '/common-mistakes-2-test',
+  // TEST (prototype): Common mistakes, Case 3 (the lookalike address)
+  'mistake-3-test': '/common-mistakes-3-test',
+  // TEST (prototype): Common mistakes, Case 4 (the wrong word)
+  'mistake-4-test': '/common-mistakes-4-test',
 };
 
 // Old URLs that still open their page (the address bar then shows the new one).
@@ -61,6 +68,14 @@ export function pageMeta(screen: Screen, t: Dictionary): PageMeta {
       return { path, title: t.home.footerDonate, description: t.donate.lead };
     case 'playground':
       return { path, title: 'Device playground', noindex: true };
+    case 'mistake-2-test':
+      return { path, title: `${t.commonMistakes.section}: The support message`, noindex: true };
+    case 'mistake-3-test':
+      return { path, title: `${t.commonMistakes.section}: The lookalike address`, noindex: true };
+    case 'mistake-4-test':
+      return { path, title: `${t.commonMistakes.section}: The wrong word`, noindex: true };
+    case 'mistake-test':
+      return { path, title: `${t.commonMistakes.section}: ${t.commonMistakes.case1.title}`, noindex: true };
     default:
       if (isLessonScreen(screen)) {
         return { path, ...t.seo.lessons[lessonNumber - 1] };
