@@ -674,6 +674,14 @@ const en = {
     ],
   },
 
+  // Common mistakes: short cases where the learner spots a scam or slip-up.
+  commonMistakes: {
+    section: 'Common mistakes',
+    case1: {
+      title: 'The online purchase',
+    },
+  },
+
   // Tappable jargon in mentor lines. `phrase` is the term's exact wording in the
   // line it's attached to, in this locale, so each language finds its own words.
   terms: {

@@ -11,6 +11,10 @@ import ReceiveScenario from '@/components/ReceiveScenario';
 import RecoverScenario from '@/components/RecoverScenario';
 import BackupScenario from '@/components/BackupScenario';
 import DevicePlayground from '@/components/DevicePlayground'; // TEMPORARY: device playground at /test
+import MistakeCase from '@/components/MistakeCase'; // TEST: Common mistakes, Case 1 at /common-mistakes-test
+import MistakeCase2 from '@/components/MistakeCase2'; // TEST: Common mistakes, Case 2 at /common-mistakes-2-test
+import MistakeCase3 from '@/components/MistakeCase3'; // TEST: Common mistakes, Case 3 at /common-mistakes-3-test
+import MistakeCase4 from '@/components/MistakeCase4'; // TEST: Common mistakes, Case 4 at /common-mistakes-4-test
 import AuthScreen from '@/components/AuthScreen';
 import LocaleSwitcher from '@/components/LocaleSwitcher';
 import AccountMenu from '@/components/AccountMenu';
@@ -302,8 +306,8 @@ function App() {
     setScreen('home');
   }, [signOut]);
 
-  // The playground gets the lesson header and leave dialog too, though it isn't a lesson.
-  const isInScenario = isLessonScreen(screen) || screen === 'playground';
+  // The playground and the Common mistakes test get the lesson header and leave dialog too, though they aren't lessons.
+  const isInScenario = isLessonScreen(screen) || screen === 'playground' || screen === 'mistake-test' || screen === 'mistake-2-test' || screen === 'mistake-3-test' || screen === 'mistake-4-test';
 
   // Lessons don't save mid-way, so leaving one from the menu asks first, like the back arrow.
   const openFromAccountMenu = (target: Screen) => {
@@ -318,8 +322,16 @@ function App() {
   // Lesson shown beside the back button (not on the temporary playground).
   const headerLesson = isLessonScreen(screen) ? SCENARIO_SCREENS.indexOf(screen) + 1 : null;
   const headerLabel = headerLesson !== null
-    ? { n: headerLesson, title: t.roadmap.titles[headerLesson - 1] }
-    : null;
+    ? { eyebrow: fmt(t.roadmap.lessonLabel, { n: headerLesson }), title: t.roadmap.titles[headerLesson - 1] }
+    : screen === 'mistake-test'
+      ? { eyebrow: t.commonMistakes.section, title: t.commonMistakes.case1.title }
+      : screen === 'mistake-2-test'
+        ? { eyebrow: t.commonMistakes.section, title: 'The support message' } // PROTOTYPE: not in the dictionary yet
+        : screen === 'mistake-3-test'
+          ? { eyebrow: t.commonMistakes.section, title: 'The lookalike address' } // PROTOTYPE: not in the dictionary yet
+          : screen === 'mistake-4-test'
+            ? { eyebrow: t.commonMistakes.section, title: 'The wrong word' } // PROTOTYPE: not in the dictionary yet
+            : null;
   const showFooter = screen === 'home' || (screen === 'roadmap' && !showFinale) || screen === 'about' || screen === 'contact' || screen === 'donate';
 
   return (
@@ -343,7 +355,7 @@ function App() {
             </button>
             {headerLabel !== null && (
               <div className="header-lesson-label">
-                <span className="header-lesson-eyebrow">{fmt(t.roadmap.lessonLabel, { n: headerLabel.n })}</span>
+                <span className="header-lesson-eyebrow">{headerLabel.eyebrow}</span>
                 <span className="header-lesson-title">{headerLabel.title}</span>
               </div>
             )}
@@ -568,6 +580,12 @@ function App() {
 
       {/* TEMPORARY: device playground (not saved as progress) */}
       {screen === 'playground' && <DevicePlayground />}
+
+      {/* TEST: Common mistakes, Case 1 (not saved as progress) */}
+      {screen === 'mistake-test' && <MistakeCase key={lessonRun} onClose={goToRoadmap} />}
+      {screen === 'mistake-2-test' && <MistakeCase2 key={lessonRun} onClose={goToRoadmap} />}
+      {screen === 'mistake-3-test' && <MistakeCase3 key={lessonRun} onClose={goToRoadmap} />}
+      {screen === 'mistake-4-test' && <MistakeCase4 key={lessonRun} onClose={goToRoadmap} />}
 
       {screen === 'auth' && (
         <AuthScreen
