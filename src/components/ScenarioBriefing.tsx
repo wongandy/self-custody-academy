@@ -248,12 +248,9 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
 
   // Lines that name a device button mark it with `{icon}`; the chip mirrors that button.
   // Only the power-on line uses the power button — every other `{icon}` line is the checkmark.
-  // After the menu line spells out "checkmark button", later lines show the chip alone,
+  // After the menu line spells out "checkmark button", the quiz line shows the chip alone,
   // so there the chip carries a spoken label instead of being hidden from screen readers.
-  const iconOnlyLine =
-    baseMentorMessage === l1.createIntro ||
-    baseMentorMessage === createWordsLines[createWordsLines.length - 1] ||
-    baseMentorMessage === createQuizLine;
+  const iconOnlyLine = baseMentorMessage === createQuizLine;
   const renderDeviceIcon = (text: string) =>
     renderWithIcon(
       text,
@@ -340,7 +337,7 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
       setWordsWritten(sheetWords.length);
       return;
     }
-    const id = window.setTimeout(() => setWordsWritten((n) => n + 1), wordsWritten === 0 ? 300 : 380);
+    const id = window.setTimeout(() => setWordsWritten((n) => n + 1), 300);
     return () => window.clearTimeout(id);
   }, [copyingWords, done, wordsWritten, sheetWords.length]);
 
