@@ -11,6 +11,7 @@ import { termForLine, withTerm } from '@/components/TermPopup';
 import { useFitScale } from '@/lib/useFitScale';
 import { useContinueNudge } from '@/lib/useContinueNudge';
 import { KnowledgeCheckCard, KnowledgeCheckKicker, useKnowledgeCheck, type KnowledgeQuestion } from '@/components/KnowledgeCheck';
+import MentorDots, { dotRunFor } from '@/components/MentorDots';
 
 type RecoverScenarioProps = {
   completed: boolean;
@@ -190,6 +191,8 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
           ? `${walletStateKey}-${recoverIntroStep}`
           : `intro-${introStep}`;
   const { displayed, done, skip } = useTypewriter(mentorMessage, 6, bubbleKey);
+  // Progress dots (MentorDots): the intro, the lines before typing the words, and the wrap-up.
+  const dotRun = dotRunFor(mentorMessage, [l3.intro, l3.recoverIntro.map(withIconMark), [l3.walletRecoverDone, l3.walletRecoverCelebrate]]);
   // Tappable term (TermPopup) for the line being shown, once it has finished typing.
   const lineTerm = termForLine(mentorMessage, [[t.lesson5.walletResetWarn, t.terms.blockchain]]);
 
@@ -480,9 +483,10 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
           </div>
           <div
             ref={bubbleRef}
-            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}${sheetOpen ? ' has-sheet-card' : ''}`}
+            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}${sheetOpen ? ' has-sheet-card' : ''}${dotRun ? ' has-dots' : ''}`}
             onClick={handleContinue}
           >
+            <MentorDots run={dotRun} />
             <div className="mentor-bubble-content" key={bubbleKey}>
               <span className="mentor-bubble-name">Andy</span>
               {/* Phones only (CSS): the sheet opens here, so the device keeps its full size.

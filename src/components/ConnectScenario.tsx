@@ -14,6 +14,7 @@ import { SandboxWalletTab, type WalletTabId } from '@/components/SandboxWalletTa
 import { KnowledgeCheckCard, KnowledgeCheckKicker, useKnowledgeCheck, type KnowledgeQuestion } from '@/components/KnowledgeCheck';
 import { setWalletName as saveWalletName, walletWindowTitle } from '@/lib/walletName';
 import { useContinueNudge } from '@/lib/useContinueNudge';
+import MentorDots, { dotRunFor } from '@/components/MentorDots';
 
 type ConnectScenarioProps = {
   completed: boolean;
@@ -265,6 +266,8 @@ export default function ConnectScenario({ onComplete }: ConnectScenarioProps) {
   const bubbleStepIndex = step.kind === 'connected' && syncing ? stepIndex - 1 : stepIndex;
   const bubbleKey = nudgeActive ? 'nudge' : check.active ? check.mentorKey : `${mentorName}-${bubbleStepIndex}-${message}`;
   const { displayed, done, skip } = useTypewriter(message, 6, bubbleKey);
+  // Progress dots (MentorDots): the intro, the Settings explanation and what Cairn read from the device.
+  const dotRun = dotRunFor(message, [l4.solo, l4.maria, l4.walletSettings, isMobile ? [l4.keystoreReadMobile, l4.keystoreDetails[1]] : l4.keystoreDetails]);
   // Tappable term (TermPopup) for the line being shown, once it has finished typing.
   const lineTerm = termForLine(message, [[t.lesson3.keystoreDetails[1], t.terms.privateKey]]);
 
@@ -1100,9 +1103,10 @@ export default function ConnectScenario({ onComplete }: ConnectScenarioProps) {
           </div>
           <div
             ref={bubbleRef}
-            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}`}
+            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}${dotRun ? ' has-dots' : ''}`}
             onClick={handleContinue}
           >
+            <MentorDots run={dotRun} />
             <div className="mentor-bubble-content" key={bubbleKey}>
               <span className="mentor-bubble-name">{mentorName}</span>
               <div className="mentor-bubble-text-wrap">

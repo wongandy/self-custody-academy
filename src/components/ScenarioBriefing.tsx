@@ -17,6 +17,7 @@ import andyPortrait from '@/components/Andy.webp';
 import en from '@/locales/en';
 import { fmt, renderWithIcon, useI18n, withIconMark } from '@/lib/i18n';
 import { termForLine, withTerm } from '@/components/TermPopup';
+import MentorDots, { type DotRun } from '@/components/MentorDots';
 
 const NUDGE_DURATION_MS = 1250;
 // `{paper}` in a line marks the recovery sheet button's icon, next to any `{icon}` device button.
@@ -248,16 +249,11 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
 
   // Lines that name a device button mark it with `{icon}`; the chip mirrors that button.
   // Only the power-on line uses the power button — every other `{icon}` line is the checkmark.
-  // After the menu line spells out "checkmark button", the quiz line shows the chip alone,
-  // so there the chip carries a spoken label instead of being hidden from screen readers.
-  const iconOnlyLine = baseMentorMessage === createQuizLine;
+  // Each `{icon}` line also names its button in words, so the chip is hidden from screen readers.
   const renderDeviceIcon = (text: string) =>
     renderWithIcon(
       text,
-      <span
-        className="mentor-copy-button-indicator device"
-        {...(iconOnlyLine ? { role: 'img', 'aria-label': t.common.checkmarkButton } : { 'aria-hidden': true })}
-      >
+      <span className="mentor-copy-button-indicator device" aria-hidden="true">
         {baseMentorMessage === powerOnLine ? <Power size={12} strokeWidth={2.4} /> : <Check size={12} strokeWidth={2.6} />}
       </span>,
     );
@@ -295,10 +291,21 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
       : knowledgeCheckActive
         ? false
         : walletPhase === 'create-words'
-          ? !createWordsLastStep && done && (!copyingWords || wordsWritten >= sheetWords.length)
+          ? !createWordsLastStep && done
         : walletPhase === 'create-done'
           ? done
           : walletPhase === 'ready-menu' && !knowledgeCheckActive;
+
+  // Progress dots show when Andy explains one topic over several lines (intro, recovery phrase,
+  // wallet created). Lines where the learner acts (open the box, press power, pick a menu item)
+  // and lines on their own get none.
+  const dotRun: DotRun | null = spotlight
+    ? { total: BOX_INDEX, current: introStep }
+    : !isInIntro && walletPhase === 'create-words'
+      ? { total: createWordsLines.length, current: createWordsStep }
+      : !isInIntro && walletPhase === 'create-done' && !knowledgeCheckActive
+        ? { total: CREATE_DONE_COUNT, current: createDoneStep }
+        : null;
 
   // The device ignores input while Andy is still talking — in the intro, while
   // he reads the recovery-phrase lines, and while he wraps up the new wallet.
@@ -337,7 +344,7 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
       setWordsWritten(sheetWords.length);
       return;
     }
-    const id = window.setTimeout(() => setWordsWritten((n) => n + 1), 300);
+    const id = window.setTimeout(() => setWordsWritten((n) => n + 1), 210);
     return () => window.clearTimeout(id);
   }, [copyingWords, done, wordsWritten, sheetWords.length]);
 
@@ -695,9 +702,10 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
           </div>
           <div
             ref={bubbleRef}
-            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}${sheetMode === 'open' ? ' has-sheet-card' : ''}`}
+            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}${sheetMode === 'open' ? ' has-sheet-card' : ''}${dotRun ? ' has-dots' : ''}`}
             onClick={handleContinue}
           >
+            <MentorDots run={dotRun} />
             <div className="mentor-bubble-content" key={bubbleKey}>
               <span className="mentor-bubble-name">Andy</span>
               {/* Phones only (CSS): at the word check the sheet opens here, in place of the line,
