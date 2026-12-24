@@ -28,6 +28,7 @@ import { SandboxWalletTab, type WalletTabId } from '@/components/SandboxWalletTa
 import { KnowledgeCheckCard, KnowledgeCheckKicker, useKnowledgeCheck, type KnowledgeQuestion } from '@/components/KnowledgeCheck';
 import { STORY_ADDRESSES, formatBtc, recordTx, resolveLedger, toTxRow, type TxRow } from '@/lib/walletLedger';
 import { useContinueNudge } from '@/lib/useContinueNudge';
+import MentorDots, { dotRunFor } from '@/components/MentorDots';
 
 type ReceiveScenarioProps = {
   onBack: () => void;
@@ -214,6 +215,7 @@ function ReceiveMentorScene({ onFinish }: { onFinish: () => void }) {
             ? `sending-${sendingStep}`
             : stage;
   const { displayed, done, skip } = useTypewriter(message, 6, bubbleKey);
+  const dotRun = dotRunFor(message, [l5.intro]);
   // Tappable term (TermPopup) for the line being shown, once it has finished typing.
   const lineTerm = termForLine(message, [[t.lesson4.goReceive, t.terms.address], [t.lesson4.waiting, t.terms.confirm]]);
 
@@ -725,9 +727,10 @@ function ReceiveMentorScene({ onFinish }: { onFinish: () => void }) {
           </div>
           <div
             ref={bubbleRef}
-            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}`}
+            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}${dotRun ? ' has-dots' : ''}`}
             onClick={handleContinue}
           >
+            <MentorDots run={dotRun} />
             <div className={`mentor-bubble-content${stage === 'hand-over' ? ' has-chat' : ''}`} key={bubbleKey}>
               <span className="mentor-bubble-name">{mentor.name}</span>
               <div className="mentor-bubble-text-wrap">

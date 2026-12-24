@@ -13361,7 +13361,7 @@ html.theme-light {
 }
 
 .recovery-paper-word.is-new {
-  animation: recovery-paper-ink 270ms linear both;
+  animation: recovery-paper-ink 190ms linear both;
 }
 
 @keyframes recovery-paper-ink {
@@ -14037,4 +14037,55 @@ html.theme-light {
 .hw-word-row.mc4-word-right {
   border-color: rgba(167, 232, 67, 0.75);
   background: rgba(167, 232, 67, 0.3);
+}
+
+/* Progress dots (MentorDots) on the mentor's multi-line explanations, centred at the top of the bubble —
+   on the name row beside the device, above the text in the spotlight. The current line is a bar. */
+.mentor-dots {
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.mentor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--gold-light);
+  opacity: 0.25;
+  transition: width 220ms ease, opacity 220ms ease;
+}
+
+.mentor-dot.seen {
+  opacity: 0.55;
+}
+
+.mentor-dot.active {
+  width: 16px;
+  opacity: 1;
+}
+
+.scenario-mentor-layout.spotlight .mentor-bubble.has-dots {
+  padding-top: 34px;
+}
+
+.scenario-mentor-layout.spotlight .mentor-dots {
+  top: 16px;
+}
+
+/* Phones: the bubble's padding drops to 10px, so move the dots up with the ANDY label. */
+@media (max-width: 600px) {
+  .mentor-dots {
+    top: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mentor-dot {
+    transition: none;
+  }
 }

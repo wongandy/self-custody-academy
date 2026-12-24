@@ -386,10 +386,11 @@ const en = {
       'Remember the sheet from the box? Write the words on it. Never photograph them or type them into a computer.',
       'Keep it somewhere safe and private, and never share it with anyone. Whoever gets it can steal your Bitcoin.',
     ],
-    createQuiz: "Pick the right word for each position shown, then press{icon}. Check your sheet{paper} if needed.",
+    createQuiz: "Let's make sure you wrote it down right. Pick the word for each position, and check your sheet{paper} if needed.",
     createDone: [
       "Nice work — your wallet is created! Remember, your Bitcoin doesn't live on this device. It stays on the blockchain.",
       'The device just holds the private keys that let you spend it.',
+      "You can now use your wallet to receive and send Bitcoin. We'll cover both in later lessons.",
     ],
     recoverLater: "We'll cover wallet recovery later. Select Create Wallet for now.",
     sendBlocked: "Signing transactions isn't part of this lesson — you'll learn it later.",

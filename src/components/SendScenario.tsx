@@ -27,6 +27,7 @@ import { SandboxWalletTab, type WalletTabId } from '@/components/SandboxWalletTa
 import { KnowledgeCheckCard, KnowledgeCheckKicker, useKnowledgeCheck, type KnowledgeQuestion } from '@/components/KnowledgeCheck';
 import { STORY_ADDRESSES, formatBtc as formatWalletBtc, recordTx, resolveLedger, toSats, toTxRow, type WalletTx } from '@/lib/walletLedger';
 import { useContinueNudge } from '@/lib/useContinueNudge';
+import MentorDots, { dotRunFor } from '@/components/MentorDots';
 
 type SendScenarioProps = {
   completed: boolean;
@@ -252,6 +253,7 @@ export default function SendScenario({ onComplete }: SendScenarioProps) {
           ? `intro-${introStep}`
           : stage;
   const { displayed, done, skip } = useTypewriter(message, 6, bubbleKey);
+  const dotRun = dotRunFor(message, [l6.intro.map((line) => fmt(line, { amount: SEND_AMOUNT }))]);
   // Tappable term (TermPopup) for the line being shown, once it has finished typing.
   const lineTerm = termForLine(message, [[t.lesson7.intro[0], t.terms.signing], [t.lesson7.txSent, t.terms.broadcast], [t.lesson7.txSentDevice, t.terms.broadcast]]);
 
@@ -865,9 +867,10 @@ export default function SendScenario({ onComplete }: SendScenarioProps) {
           </div>
           <div
             ref={bubbleRef}
-            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}`}
+            className={`mentor-bubble ${canContinue ? 'is-ready' : ''}${dotRun ? ' has-dots' : ''}`}
             onClick={handleContinue}
           >
+            <MentorDots run={dotRun} />
             <div className={`mentor-bubble-content${showAddressInBubble ? ' has-chat' : ''}`} key={bubbleKey}>
               <span className="mentor-bubble-name">{mentor.name}</span>
               <div className="mentor-bubble-text-wrap">

@@ -10,6 +10,7 @@ import { useTypewriter } from '@/lib/useTypewriter';
 import { useFitScale } from '@/lib/useFitScale';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { KnowledgeCheckCard, KnowledgeCheckKicker, useKnowledgeCheck, type KnowledgeQuestion } from '@/components/KnowledgeCheck';
+import MentorDots, { dotRunFor } from '@/components/MentorDots';
 
 // Lesson 2 — Store your recovery phrase. No device: after a short intro, Andy shows
 // a room, and the learner puts their recovery sheet (the button under his
@@ -145,6 +146,7 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
     );
 
   const { displayed, done, skip } = useTypewriter(mentorMessage, 6, bubbleKey);
+  const dotRun = dotRunFor(mentorMessage, [l.intro]);
   const canContinue = !check.active && done && solved;
 
   const portraitRef = useRef<HTMLDivElement>(null);
@@ -425,7 +427,8 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
               </button>
             )}
           </div>
-          <div ref={bubbleRef} className={`mentor-bubble ${canContinue ? 'is-ready' : ''}`} onClick={handleContinue}>
+          <div ref={bubbleRef} className={`mentor-bubble ${canContinue ? 'is-ready' : ''}${dotRun ? ' has-dots' : ''}`} onClick={handleContinue}>
+            <MentorDots run={dotRun} />
             <div className="mentor-bubble-content" key={bubbleKey}>
               <span className="mentor-bubble-name">Andy</span>
               <div className="mentor-bubble-text-wrap">
