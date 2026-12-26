@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
 import HardwareWallet, { type WalletPhase, type ExpectedAction } from '@/components/HardwareWallet';
-import { RecoverySheetPaper, SheetIcon, SheetRow, useSheetRowShift, useSheetTail } from '@/components/RecoverySheet';
+import { RecoverySheetPaper, SheetIcon, SheetRow, useSheetRowShift } from '@/components/RecoverySheet';
 import { loadMnemonic, persistMnemonic } from '@/lib/walletSession';
 import { generateMnemonic } from '@/lib/bip39';
 import andyPortrait from '@/components/Andy.webp';
@@ -420,7 +420,6 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
   const sheetOpen = showPaperButton && showingWords && expectedMnemonic !== null;
   const sheetText = t.common.recoverySheet;
   const sheetTitle = practicePhrase ? sheetText.titlePractice : sheetText.title;
-  useSheetTail(bubbleRef, paperButtonRef, sheetOpen);
   useSheetRowShift(sheetRowRef, sheetOpen);
   const walletLocked = (isInRecoverIntro || recoveryDone) && !nudgeActive;
   // The wallet ignores input while Andy is still talking, and while the

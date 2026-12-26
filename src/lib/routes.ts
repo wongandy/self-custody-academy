@@ -5,7 +5,7 @@ import { LESSONS, lessonPath } from '@/lib/lessons';
 import type { PageMeta } from '@/lib/pageMeta';
 import type { Dictionary } from '@/locales/en';
 
-export type Screen = 'home' | 'andy-intro' | 'path-selector' | 'roadmap' | 'scenario-1' | 'scenario-2' | 'scenario-3' | 'scenario-4' | 'scenario-5' | 'scenario-6' | 'scenario-7' | 'playground' | 'mistake-test' | 'mistake-2-test' | 'mistake-3-test' | 'mistake-4-test' | 'auth' | 'about' | 'contact' | 'donate';
+export type Screen = 'home' | 'andy-intro' | 'path-selector' | 'roadmap' | 'scenario-1' | 'scenario-2' | 'scenario-3' | 'scenario-4' | 'scenario-5' | 'scenario-6' | 'scenario-7' | 'playground' | 'mistake-test' | 'mistake-2-test' | 'mistake-3-test' | 'mistake-4-test' | 'solo-test' | 'scenario-1-bag-test' | 'auth' | 'about' | 'contact' | 'donate';
 
 export const SCENARIO_SCREENS: Screen[] = ['scenario-1', 'scenario-2', 'scenario-3', 'scenario-4', 'scenario-5', 'scenario-6', 'scenario-7'];
 
@@ -28,6 +28,10 @@ export const SCREEN_PATHS: Partial<Record<Screen, string>> = {
   'mistake-3-test': '/common-mistakes-3-test',
   // TEST (prototype): Common mistakes, Case 4 (the wrong word)
   'mistake-4-test': '/common-mistakes-4-test',
+  // TEST (prototype): Solo mode, one big no-hints scenario
+  'solo-test': '/solo-test',
+  'scenario-1-bag-test': '/lessons/set-up-hardware-wallet-test',
+  // TEST (prototype): Lesson 1 with a bag of things under Andy's portrait
 };
 
 // Old URLs that still open their page (the address bar then shows the new one).
@@ -74,6 +78,10 @@ export function pageMeta(screen: Screen, t: Dictionary): PageMeta {
       return { path, title: `${t.commonMistakes.section}: The lookalike address`, noindex: true };
     case 'mistake-4-test':
       return { path, title: `${t.commonMistakes.section}: The wrong word`, noindex: true };
+    case 'scenario-1-bag-test':
+      return { path, title: `${t.seo.lessons[0].title} (bag test)`, noindex: true };
+    case 'solo-test':
+      return { path, title: 'Solo mode', noindex: true };
     case 'mistake-test':
       return { path, title: `${t.commonMistakes.section}: ${t.commonMistakes.case1.title}`, noindex: true };
     default:

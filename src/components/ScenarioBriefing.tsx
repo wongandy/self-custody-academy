@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Check, CheckCircle2, ChevronRight, Power, XCircle } from 'lucide-react';
+import { BagIcon, ItemIcon } from '@/components/BagIcons';
+import bagImage from '@/components/bag.webp';
+import { createPortal } from 'react-dom';
 import HardwareWallet, { type ExpectedAction, type WalletPhase } from '@/components/HardwareWallet';
 import UnboxScene, { UnboxGhost, attachDeviceArt } from '@/components/UnboxScene';
 import {
@@ -7,7 +10,6 @@ import {
   SheetIcon,
   SheetRow,
   useSheetRowShift,
-  useSheetTail,
   type SheetMode,
 } from '@/components/RecoverySheet';
 import { getSessionMnemonic, persistMnemonic } from '@/lib/walletSession';
@@ -26,7 +28,16 @@ const PAPER_MARK = '';
 
 type ScenarioBriefingProps = {
   onComplete: () => void;
+  /** PROTOTYPE (/lessons/set-up-hardware-wallet-test): a bag of the learner's things replaces the sheet button. */
+  bagPrototype?: boolean;
 };
+
+// PROTOTYPE: bag copy, English only.
+const BAG = {
+  label: 'Your things',
+  items: { device: 'Hardware wallet', sheet: 'Recovery sheet', laptop: 'Laptop', phone: 'Phone' },
+  takeOut: 'You brought your backpack. Take out your hardware wallet.',
+} as const;
 
 // Andy's lines live in the dictionary (`lesson1`). He reads `intro` in order
 // while the device is still hidden. Then the device's box appears, closed (`box.arrive`,
@@ -105,7 +116,7 @@ function useTypewriter(text: string, speed = 6, resetKey = '') {
   return { displayed, done, skip };
 }
 
-function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
+function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefingProps) {
   const { t } = useI18n();
   const l1 = t.lesson1;
   const [introStep, setIntroStep] = useState(0);
@@ -133,6 +144,26 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
   // has been put away into its button after the copying.
   const [wordsWritten, setWordsWritten] = useState(0);
   const [sheetTucked, setSheetTucked] = useState(false);
+  // PROTOTYPE bag: open (its picker fills Andy's bubble) and a dot when something new went in.
+  const [bagOpen, setBagOpen] = useState(false);
+  const [bagNew, setBagNew] = useState(false);
+  // The boxed device comes out of the bag before the box appears on the stage.
+  const [boxTaken, setBoxTaken] = useState(false);
+  const mentorRowRef = useRef<HTMLDivElement>(null);
+  // The backpack on the stage, and its flight into the button under Andy's portrait once the
+  // device is out: the button stays hidden (but measurable) until the flying backpack lands.
+  const stageBagRef = useRef<HTMLImageElement>(null);
+  const bagFlight = useRef<DOMRect | null>(null);
+  const [bagGhost, setBagGhost] = useState<CSSProperties | null>(null);
+  const [bagLanded, setBagLanded] = useState(false);
+  useEffect(() => {
+    if (!bagOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!mentorRowRef.current?.contains(e.target as Node)) setBagOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [bagOpen]);
   const copyRowRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const paperButtonRef = useRef<HTMLButtonElement>(null);
@@ -163,7 +194,8 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
   // The stage (the box, then the device) appears at BOX_INDEX, where the box is closed and
   // must be clicked; Andy stays in the spotlight until then.
   const boxClosed = isInIntro && introStep === BOX_INDEX;
-  const showBox = isInIntro && introStep < POWER_ON_INDEX && introStep >= BOX_INDEX;
+  const awaitingBag = bagPrototype && isInIntro && introStep === BOX_INDEX && !boxTaken;
+  const showBox = isInIntro && introStep < POWER_ON_INDEX && introStep >= BOX_INDEX && !awaitingBag;
   const walletVisible = introStep >= BOX_INDEX;
   const spotlight = isInIntro && introStep < BOX_INDEX;
   const createDoneLastStep = createDoneStep >= CREATE_DONE_COUNT - 1;
@@ -213,7 +245,9 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
         ? 'tuck'
         : null;
   const sheetWords = (sheetMode && getSessionMnemonic()) || [];
-  const baseMentorMessage = isInIntro
+  const baseMentorMessage = awaitingBag
+    ? BAG.takeOut
+    : isInIntro
     ? currentIntroMessage
     : knowledgeCheckActive
       ? knowledgeFeedback === 'wrong'
@@ -238,7 +272,7 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
     : knowledgeCheckActive
       ? `knowledge-check-${quizIndex}-${knowledgeFeedback}-${wrongAttempt}`
       : isInIntro
-      ? `intro-${introStep}`
+      ? `intro-${introStep}${awaitingBag ? '-bag' : ''}`
       : walletPhase === 'create-words'
         ? `create-words-${createWordsStep}`
         : walletPhase === 'create-done'
@@ -270,7 +304,7 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
         <span style={{ whiteSpace: 'nowrap' }}>
           {before.slice(splitAt)}
           <span className="mentor-copy-button-indicator paper" aria-hidden="true">
-            <SheetIcon className="sheet-icon-chip" />
+            {bagPrototype ? <BagIcon className="bag-icon-chip" size={12} /> : <SheetIcon className="sheet-icon-chip" />}
           </span>
         </span>
         {text.slice(at + PAPER_MARK.length)}
@@ -299,7 +333,9 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
   // Progress dots show when Andy explains one topic over several lines (intro, recovery phrase,
   // wallet created). Lines where the learner acts (open the box, press power, pick a menu item)
   // and lines on their own get none.
-  const dotRun: DotRun | null = spotlight
+  const dotRun: DotRun | null = awaitingBag
+    ? null
+    : spotlight
     ? { total: BOX_INDEX, current: introStep }
     : !isInIntro && walletPhase === 'create-words'
       ? { total: createWordsLines.length, current: createWordsStep }
@@ -369,11 +405,13 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
       [{ transform: 'none', opacity: 1 }, { transform: end, opacity: 0.6, offset: 0.85 }, { transform: end, opacity: 0 }],
       { duration: 650, delay: 150, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' },
     );
-    tuck.onfinish = () => setSheetTucked(true);
+    tuck.onfinish = () => {
+      setSheetTucked(true);
+      setBagNew(true);
+    };
     return () => tuck.cancel();
   }, [sheetMode]);
 
-  useSheetTail(bubbleRef, paperButtonRef, sheetMode === 'open');
 
   useSheetRowShift(copyRowRef, sheetMode !== null);
 
@@ -387,6 +425,7 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
   }, [walletPhase]);
 
   const handleContinue = () => {
+    if (bagOpen) return;
     if (!done) {
       skip();
       return;
@@ -587,6 +626,47 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
     );
   }, [showBox]);
 
+  // PROTOTYPE bag: once the device is out, a copy of the stage backpack flies to its button.
+  useLayoutEffect(() => {
+    if (!boxTaken || !bagFlight.current) return;
+    const from = bagFlight.current;
+    bagFlight.current = null;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setBagLanded(true);
+      return;
+    }
+    setBagGhost({ left: from.left, top: from.top, width: from.width, height: from.height });
+  }, [boxTaken]);
+
+  useLayoutEffect(() => {
+    if (!bagGhost || bagLanded) return;
+    const ghost = document.querySelector<HTMLImageElement>('.bag-ghost');
+    const button = paperButtonRef.current;
+    if (!ghost || !button) {
+      setBagLanded(true);
+      setBagGhost(null);
+      return;
+    }
+    const from = ghost.getBoundingClientRect();
+    const to = button.getBoundingClientRect();
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const k = to.height / from.height;
+    const flight = ghost.animate(
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0.7, offset: 0.85 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0 },
+      ],
+      { duration: 700, delay: 120, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' },
+    );
+    flight.onfinish = () => {
+      setBagLanded(true);
+      setBagGhost(null);
+    };
+    return () => flight.cancel();
+  }, [bagGhost, bagLanded]);
+
   useLayoutEffect(() => {
     if (spotlight || !flipRects.current) return;
     const portrait = portraitRef.current;
@@ -638,7 +718,11 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
             ref={walletSlotRef}
             className={`hw-wallet-slot fit-slot${walletVisible ? '' : ' hidden'}${deviceFlew ? ' hw-wallet-slot-flight' : ''}${sheetMode === 'tuck' ? ' is-tucking-sheet' : ''}`}
           >
-            {showBox ? (
+            {awaitingBag ? (
+              <button type="button" className="bag-stage" onClick={() => setBagOpen(true)} aria-label={BAG.label}>
+                <img ref={stageBagRef} src={bagImage} alt="" draggable={false} />
+              </button>
+            ) : showBox ? (
               <UnboxScene open={!boxClosed} locked={!done} onOpen={() => setIntroStep((step) => step + 1)} />
             ) : (
             <SheetRow
@@ -673,16 +757,36 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
             </SheetRow>
             )}
             {boxGhost && !showBox && <UnboxGhost style={boxGhost} onDone={() => setBoxGhost(null)} />}
+            {bagGhost && createPortal(<img className="bag-ghost" src={bagImage} alt="" style={bagGhost} aria-hidden="true" />, document.body)}
           </div>
         )}
-        <div className={`mentor-row ${knowledgeCheckActive ? 'knowledge-check-mentor-row' : ''}`}>
+        <div ref={mentorRowRef} className={`mentor-row ${knowledgeCheckActive ? 'knowledge-check-mentor-row' : ''}`}>
           <div ref={portraitRef} className="mentor-portrait" aria-label={fmt(t.common.mentorAria, { name: 'Andy' })} role="img">
             <div className="mentor-portrait-glow" />
             <div className="mentor-portrait-ring">
               <img className="mentor-portrait-image" src={andyPortrait} alt={fmt(t.common.mentorAria, { name: 'Andy' })} />
             </div>
             <div className="mentor-portrait-badge">Andy</div>
-            {paperAvailable && (
+            {bagPrototype && (bagLanded || bagGhost) && !knowledgeCheckActive && (
+              <button
+                ref={paperButtonRef}
+                className={`paper-reveal-btn paper-reveal-pop solo-things-btn${bagLanded ? '' : ' is-flying'} ${bagOpen || showingWords ? 'active' : awaitingBag || walletPhase === 'create-quiz' ? 'paper-reveal-pulse' : ''}`}
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setBagNew(false);
+                  setBagOpen((prev) => !prev);
+                }}
+                aria-label={BAG.label}
+                aria-expanded={bagOpen}
+                title={BAG.label}
+              >
+                <BagIcon size={15} />
+                {bagNew && <span className="solo-tool-dot" aria-label="New" />}
+              </button>
+            )}
+            {!bagPrototype && paperAvailable && (
               <button
                 ref={paperButtonRef}
                 className={`paper-reveal-btn paper-reveal-pop ${showingWords ? 'active' : walletPhase === 'create-quiz' ? 'paper-reveal-pulse' : ''}`}
@@ -700,6 +804,51 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
               </button>
             )}
           </div>
+          {bagPrototype && bagOpen ? (
+          // PROTOTYPE: the bag's own tray takes the bubble's place while it's open (not Andy's
+          // words, so no name, and its notch points at the bag button rather than his face).
+          <div className={`bag-tray${awaitingBag ? ' no-notch' : ''}`} role="menu" aria-label={BAG.label}>
+            <button
+              type="button"
+              role="menuitem"
+              className={`bag-slot${awaitingBag ? '' : ' is-out'}`}
+              disabled={!awaitingBag}
+              onClick={() => {
+                // The box takes the backpack's place on the stage; the backpack flies into its button.
+                const bag = stageBagRef.current;
+                if (bag) bagFlight.current = bag.getBoundingClientRect();
+                setBagOpen(false);
+                setBoxTaken(true);
+              }}
+            >
+              <span className="bag-slot-circle"><ItemIcon item={isInIntro && introStep < POWER_ON_INDEX ? 'box' : 'device'} /></span>
+              <span>{BAG.items.device}</span>
+            </button>
+            {(['laptop', 'phone'] as const).map((item) => (
+              <button key={item} type="button" role="menuitem" className="bag-slot is-locked" disabled>
+                <span className="bag-slot-circle"><ItemIcon item={item} /></span>
+                <span>{BAG.items[item]}</span>
+              </button>
+            ))}
+            {/* An item is in the bag only once the learner has put it there: the sheet joins
+                (last, so nothing moves) when it's tucked away after the words are copied. */}
+            {sheetTucked && (
+              <button
+                type="button"
+                role="menuitem"
+                className={`bag-slot${showingWords && paperAvailable ? ' is-out' : ''}${paperAvailable ? '' : ' is-locked'}`}
+                disabled={!paperAvailable}
+                onClick={() => {
+                  setBagOpen(false);
+                  setShowingWords((prev) => !prev);
+                }}
+              >
+                <span className="bag-slot-circle"><SheetIcon /></span>
+                <span>{BAG.items.sheet}</span>
+              </button>
+            )}
+          </div>
+          ) : (
           <div
             ref={bubbleRef}
             className={`mentor-bubble ${canContinue ? 'is-ready' : ''}${sheetMode === 'open' ? ' has-sheet-card' : ''}${dotRun ? ' has-dots' : ''}`}
@@ -742,6 +891,7 @@ function ScenarioBriefing({ onComplete }: ScenarioBriefingProps) {
               <ChevronRight size={18} strokeWidth={2.5} />
             </button>
           </div>
+          )}
         </div>
         {knowledgeCheckActive && (
           <div className="knowledge-check-card" role="group" aria-label={t.quiz.groupAria}>

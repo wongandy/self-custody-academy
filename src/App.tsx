@@ -15,6 +15,7 @@ import MistakeCase from '@/components/MistakeCase'; // TEST: Common mistakes, Ca
 import MistakeCase2 from '@/components/MistakeCase2'; // TEST: Common mistakes, Case 2 at /common-mistakes-2-test
 import MistakeCase3 from '@/components/MistakeCase3'; // TEST: Common mistakes, Case 3 at /common-mistakes-3-test
 import MistakeCase4 from '@/components/MistakeCase4'; // TEST: Common mistakes, Case 4 at /common-mistakes-4-test
+import SoloPrototype from '@/components/SoloPrototype'; // TEST: Solo mode prototype at /solo-test
 import AuthScreen from '@/components/AuthScreen';
 import LocaleSwitcher from '@/components/LocaleSwitcher';
 import AccountMenu from '@/components/AccountMenu';
@@ -307,7 +308,7 @@ function App() {
   }, [signOut]);
 
   // The playground and the Common mistakes test get the lesson header and leave dialog too, though they aren't lessons.
-  const isInScenario = isLessonScreen(screen) || screen === 'playground' || screen === 'mistake-test' || screen === 'mistake-2-test' || screen === 'mistake-3-test' || screen === 'mistake-4-test';
+  const isInScenario = isLessonScreen(screen) || screen === 'playground' || screen === 'mistake-test' || screen === 'mistake-2-test' || screen === 'mistake-3-test' || screen === 'mistake-4-test' || screen === 'solo-test' || screen === 'scenario-1-bag-test';
 
   // Lessons don't save mid-way, so leaving one from the menu asks first, like the back arrow.
   const openFromAccountMenu = (target: Screen) => {
@@ -320,7 +321,7 @@ function App() {
     setScreen(target);
   };
   // Lesson shown beside the back button (not on the temporary playground).
-  const headerLesson = isLessonScreen(screen) ? SCENARIO_SCREENS.indexOf(screen) + 1 : null;
+  const headerLesson = isLessonScreen(screen) ? SCENARIO_SCREENS.indexOf(screen) + 1 : screen === 'scenario-1-bag-test' ? 1 : null;
   const headerLabel = headerLesson !== null
     ? { eyebrow: fmt(t.roadmap.lessonLabel, { n: headerLesson }), title: t.roadmap.titles[headerLesson - 1] }
     : screen === 'mistake-test'
@@ -331,7 +332,9 @@ function App() {
           ? { eyebrow: t.commonMistakes.section, title: 'The lookalike address' } // PROTOTYPE: not in the dictionary yet
           : screen === 'mistake-4-test'
             ? { eyebrow: t.commonMistakes.section, title: 'The wrong word' } // PROTOTYPE: not in the dictionary yet
-            : null;
+            : screen === 'solo-test'
+              ? { eyebrow: 'Solo mode', title: 'On your own' } // PROTOTYPE: not in the dictionary yet
+              : null;
   const showFooter = screen === 'home' || (screen === 'roadmap' && !showFinale) || screen === 'about' || screen === 'contact' || screen === 'donate';
 
   return (
@@ -527,6 +530,8 @@ function App() {
         />
       )}
 
+      {/* TEST (prototype): Lesson 1 with the bag */}
+
       {screen === 'scenario-2' && (
         <BackupScenario
           key={lessonRun}
@@ -586,6 +591,8 @@ function App() {
       {screen === 'mistake-2-test' && <MistakeCase2 key={lessonRun} onClose={goToRoadmap} />}
       {screen === 'mistake-3-test' && <MistakeCase3 key={lessonRun} onClose={goToRoadmap} />}
       {screen === 'mistake-4-test' && <MistakeCase4 key={lessonRun} onClose={goToRoadmap} />}
+      {screen === 'solo-test' && <SoloPrototype key={lessonRun} onClose={goToRoadmap} />}
+      {screen === 'scenario-1-bag-test' && <ScenarioBriefing key={lessonRun} bagPrototype onComplete={goToRoadmap} />}
 
       {screen === 'auth' && (
         <AuthScreen

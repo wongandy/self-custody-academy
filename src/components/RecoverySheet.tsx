@@ -132,26 +132,3 @@ export function useSheetRowShift(rowRef: RefObject<HTMLDivElement>, hasSheet: bo
     );
   }, [hasSheet]);
 }
-
-/**
- * Phones: with the sheet opened in Andy's bubble, the bubble is the sheet button's popover,
- * so its tail points at that button instead of at Andy (CSS reads --tail-top).
- */
-export function useSheetTail(
-  bubbleRef: RefObject<HTMLElement>,
-  buttonRef: RefObject<HTMLElement>,
-  open: boolean,
-) {
-  useLayoutEffect(() => {
-    const bubble = bubbleRef.current;
-    const button = buttonRef.current;
-    if (!bubble) return;
-    if (!open || !button) {
-      bubble.style.removeProperty('--tail-top');
-      return;
-    }
-    const b = bubble.getBoundingClientRect();
-    const r = button.getBoundingClientRect();
-    bubble.style.setProperty('--tail-top', `${Math.round(r.top + r.height / 2 - b.top - 6)}px`);
-  }, [bubbleRef, buttonRef, open]);
-}
