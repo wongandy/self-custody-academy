@@ -3,8 +3,9 @@
 // the tray: the device, a USB cable and one blank recovery sheet.
 //
 // The art is one illustration (closed box and open tray side by side) cut into two
-// same-size layers by D:\sca-testing\box\g4\cut4.js (tray device recoloured to the live
-// palette by recolor4.js): the lid sits exactly over the tray.
+// same-size layers by D:\sca-testing\box\g4\cut4.js: the lid sits exactly over the tray.
+// The tray's device is a render of the live device switched off, pasted in by
+// D:\sca-testing\box\g5\recolor5.js, so the swap as it flies out can't be seen.
 //
 // When Andy moves on to the power button, the live device takes off from the tray:
 // Lesson 1 measures `.unbox-device-spot` (the device's place in the tray art) and flies
