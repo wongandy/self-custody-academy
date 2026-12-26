@@ -13433,25 +13433,31 @@ html.theme-light {
     display: none;
   }
 
-  /* Open here, the bubble is the sheet button's popover rather than Andy talking: no name,
-     no continue arrow, and its tail points at the button (ScenarioBriefing sets --tail-top). */
-  .mentor-bubble.has-sheet-card .mentor-bubble-text-wrap,
-  .mentor-bubble.has-sheet-card .mentor-bubble-name,
-  .mentor-bubble.has-sheet-card .bubble-next {
-    display: none;
+  /* Open here, the sheet takes the bubble's place as a loose sheet of paper, not a chat
+     message: the bubble's frame, tail, name, line and continue arrow all go. */
+  .mentor-bubble.has-sheet-card,
+  .theme-light .mentor-bubble.has-sheet-card {
+    padding: 0;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
   }
 
-  .mentor-bubble.has-sheet-card::before {
-    top: var(--tail-top, 18px);
+  .mentor-bubble.has-sheet-card::before,
+  .mentor-bubble.has-sheet-card .mentor-bubble-text-wrap,
+  .mentor-bubble.has-sheet-card .mentor-bubble-name,
+  .mentor-bubble.has-sheet-card .bubble-next,
+  .mentor-bubble.has-sheet-card .mentor-dots {
+    display: none;
   }
 
   .recovery-paper.recovery-paper-compact {
     display: block;
     width: auto;
-    margin: 2px 0;
-    padding: 8px 8px 6px;
+    margin: 4px 2px;
+    padding: 10px 10px 8px;
     rotate: 0deg;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(60, 40, 20, 0.12);
+    box-shadow: 0 8px 22px rgba(60, 40, 20, 0.2), 0 0 0 1px rgba(60, 40, 20, 0.12);
     animation-name: recovery-paper-pop;
   }
 
@@ -14087,5 +14093,597 @@ html.theme-light {
 @media (prefers-reduced-motion: reduce) {
   .mentor-dot {
     transition: none;
+  }
+}
+
+/* ── Solo mode prototype (/solo-test) ── */
+
+.solo-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.solo-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 1240px;
+  min-height: 470px;
+}
+
+.solo-desk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0 240px; /* left: the phone or sheet when held up; right: the note */
+}
+
+.solo-desk-empty {
+  color: var(--text-muted, #8a7f70);
+  font-size: 15px;
+}
+
+/* The device's cord to the laptop in the Laptop scene. */
+.solo-cable {
+  width: 34px;
+  height: 4px;
+  margin-bottom: 40px;
+  border-radius: 2px;
+  background: #3a3d44;
+  animation: knowledge-check-in 300ms ease both;
+}
+
+/* Held up over the scene, on the left. */
+.solo-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  animation: solo-hold-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes solo-hold-up {
+  from { opacity: 0; translate: -40px 20px; rotate: -4deg; }
+}
+
+.solo-overlay .solo-item-sheet .recovery-paper {
+  animation: none;
+}
+
+.solo-desk-slot {
+  animation: knowledge-check-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.solo-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.solo-item-laptop .wallet-laptop {
+  width: 500px;
+  margin-top: 0;
+}
+
+.solo-item-device .hw-wallet-stage {
+  zoom: 0.72;
+}
+
+.solo-laptop-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  min-height: 200px;
+  color: #8a8f98;
+  font-size: 14px;
+}
+
+.solo-addr-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.solo-addr {
+  font-family: ui-monospace, monospace;
+  font-size: 12.5px;
+  word-break: break-all;
+}
+
+.solo-warn {
+  margin: 8px 0 0;
+  color: #b4452f;
+  font-size: 13px;
+}
+
+/* The list: a note pinned to the stage, apart from Andy. */
+.solo-note {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 5;
+}
+
+.solo-note-chip {
+  display: none;
+}
+
+.solo-note-paper {
+  width: 220px;
+  padding: 14px 18px 16px;
+  border-radius: 6px;
+  background: #fbf5ea;
+  color: #4a3b2a;
+  rotate: -1.2deg;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(60, 40, 20, 0.12);
+}
+
+.solo-note-title {
+  margin-bottom: 8px;
+  font-family: 'Caveat', cursive;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.solo-note-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.solo-note-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.solo-note-box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  border: 1.5px solid #4a3b2a;
+  border-radius: 3px;
+  color: #2f7a3a;
+}
+
+.solo-note-text > span {
+  /* Strikethrough as an ink line that follows the text across wrapped lines. */
+  background: linear-gradient(#22408a, #22408a) no-repeat 0 55% / 0% 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.solo-note-list li.is-done .solo-note-text > span {
+  color: #8c7a64;
+  background-size: 100% 2px;
+}
+
+.solo-note-list li.is-new .solo-note-text > span {
+  animation: solo-strike 700ms cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+@keyframes solo-strike {
+  from { background-size: 0% 2px; }
+  to { background-size: 100% 2px; }
+}
+
+/* Your things: the button under Andy's portrait (like the recovery sheet's) opens a picker. */
+.solo-things-btn .solo-tool-dot {
+  top: -4px;
+  right: -4px;
+}
+
+.solo-page .scenario-mentor-layout {
+  width: 100%;
+}
+
+.solo-tool-dot {
+  position: absolute;
+  top: 6px;
+  right: 22px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--panel-strong);
+  border-radius: 50%;
+  background: #e0533d;
+}
+
+/* Phone */
+.solo-phone {
+  width: 210px;
+  height: 400px;
+  padding: 10px;
+  border-radius: 30px;
+  background: #1d1f24;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
+}
+
+.solo-phone-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 14px 10px;
+  overflow-y: auto;
+  border-radius: 22px;
+  background: #f4f1ea;
+  color: #2b2b2b;
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.solo-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.solo-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.solo-chat-head img,
+.solo-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #5b7bd5;
+  color: #fff;
+  font-size: 11px;
+}
+
+.solo-msg {
+  max-width: 92%;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 12px 12px 12px 4px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.solo-msg.is-mine {
+  align-self: flex-end;
+  overflow-wrap: anywhere;
+  border-radius: 12px 12px 4px 12px;
+  background: #d9f2d0;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.solo-msg-addr {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 4px 0;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.solo-reply {
+  align-self: flex-end;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+
+
+.solo-end {
+  gap: 14px;
+}
+
+/* Phones: the note folds into a chip that drops the list down. */
+@media (max-width: 600px) {
+  .solo-desk {
+    flex-wrap: wrap;
+    padding: 48px 0 0;
+  }
+
+  .solo-desk.is-laptop .solo-cable {
+    display: none;
+  }
+
+  .solo-overlay {
+    top: 48px;
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  .solo-note {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+  }
+
+  .solo-note-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid rgba(60, 40, 20, 0.15);
+    border-radius: 999px;
+    background: #fbf5ea;
+    color: #4a3b2a;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .solo-note-paper {
+    display: none;
+    margin-top: 6px;
+  }
+
+  .solo-note.is-open .solo-note-paper {
+    display: block;
+  }
+
+  .solo-item-laptop .wallet-laptop {
+    width: 340px;
+  }
+}
+
+.paper-reveal-btn.solo-things-btn {
+  opacity: 1;
+}
+
+/* PROTOTYPE: solo bag tray. While the bag is open it stands in Andy's bubble's place
+   (same panel, same spot, so nothing scrolls), but it isn't his words: no name, and the
+   notch points at the bag button under his portrait. Items sit in round slots. */
+.bag-tray {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 112px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  gap: 6px;
+  padding: 14px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel-strong);
+}
+
+.bag-tray::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 72px;
+  width: 12px;
+  height: 12px;
+  background: var(--panel-strong);
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+
+.bag-slot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  animation: bag-slot-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bag-slot:nth-child(2) { animation-delay: 40ms; }
+.bag-slot:nth-child(3) { animation-delay: 80ms; }
+.bag-slot:nth-child(4) { animation-delay: 120ms; }
+
+@keyframes bag-slot-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.9); }
+}
+
+.bag-slot-circle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.bag-slot-circle svg,
+.bag-slot-circle .sheet-icon {
+  width: 22px;
+  height: 22px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bag-slot:not(:disabled):hover .bag-slot-circle {
+    border-color: var(--gold-light);
+    background: rgba(241, 189, 105, 0.1);
+  }
+}
+
+.bag-slot.is-out .bag-slot-circle {
+  border-color: var(--gold-light);
+  background: rgba(241, 189, 105, 0.16);
+}
+
+.bag-slot:disabled {
+  cursor: default;
+}
+
+.bag-slot.is-locked {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bag-slot {
+    animation: none;
+  }
+}
+
+/* The bag's things as small pictures (ItemIcon), a little larger than the line icons were. */
+.bag-slot-circle .item-icon {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+@media (max-width: 600px) {
+  .bag-slot-circle .item-icon {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (max-width: 600px) {
+  .bag-tray {
+    gap: 2px;
+    padding: 12px 6px 10px;
+  }
+
+  .bag-slot-circle {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+/* Solo: before anything is out, the empty stage says what to do. */
+.solo-empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 26px 34px;
+  border: 1.5px dashed var(--line);
+  border-radius: 18px;
+  color: var(--muted);
+  font-size: 15px;
+  white-space: nowrap;
+  animation: solo-empty-in 400ms ease both;
+}
+
+@keyframes solo-empty-in {
+  from { opacity: 0; }
+}
+
+.bag-slot-circle .solo-tool-dot {
+  top: -2px;
+  right: -2px;
+}
+
+/* PROTOTYPE: the bag's icon (BagIcon), a small picture kept at its own proportions. */
+.bag-icon {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+
+/* PROTOTYPE: Lesson 1 bag test (/lessons/set-up-hardware-wallet-test). The learner's backpack
+   sits where the box will be, bobbing gently; tapping it opens the bag tray. Once the device is
+   out it flies into its button under Andy's portrait. */
+.bag-stage {
+  display: grid;
+  place-items: center;
+  margin: 40px auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: bag-stage-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bag-stage img {
+  display: block;
+  width: auto;
+  height: 300px;
+  filter: drop-shadow(0 18px 24px rgba(60, 40, 20, 0.16));
+  animation: bag-bob 2.8s ease-in-out 600ms infinite;
+  transition: transform 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bag-stage:hover img {
+    transform: translateY(-4px) scale(1.02);
+  }
+}
+
+@keyframes bag-stage-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.92); }
+}
+
+@keyframes bag-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+
+.bag-ghost {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  transform-origin: center;
+}
+
+.solo-things-btn.is-flying {
+  visibility: hidden;
+}
+
+.bag-tray.no-notch::before {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .bag-stage {
+    margin-top: 24px;
+  }
+
+  .bag-stage img {
+    height: 230px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bag-stage,
+  .bag-stage img {
+    animation: none;
   }
 }
