@@ -18,6 +18,8 @@ export type KnowledgeCopy = {
     readonly question: string;
     readonly options: { readonly [id: string]: string };
     readonly correctLine: string;
+    /** Why each wrong option is wrong, by option id; falls back to the generic line. */
+    readonly wrongLines?: { readonly [id: string]: string };
   }[];
 };
 
@@ -49,7 +51,7 @@ export function useKnowledgeCheck(questions: readonly KnowledgeQuestion[], copy:
   const isLast = index >= questions.length - 1;
 
   const mentorLine = feedback === 'wrong'
-    ? t.common.wrongAnswer
+    ? (wrongId && text.wrongLines?.[wrongId]) || t.common.wrongAnswer
     : feedback === 'correct'
       ? text.correctLine
       : copy.knowledgePrompts[index] ?? copy.knowledgePrompts[0];

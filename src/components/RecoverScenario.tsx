@@ -255,7 +255,7 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
     : walletPhase === 'menu' && !wiped
       ? { type: 'confirm-menu-item', label: 'Settings' }
     : walletPhase === 'menu' && wiped
-      ? { type: 'confirm-menu-item', label: 'Recover wallet' }
+      ? { type: 'confirm-menu-item', label: 'Enter seed' }
     : walletPhase === 'settings' || walletPhase === 'reset-warn' || walletPhase === 'reset-confirm'
       ? { type: 'confirm' }
     : walletPhase === 'recover-type'
