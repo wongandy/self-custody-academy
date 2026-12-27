@@ -79,7 +79,7 @@ const PHONE_QUERY = '(max-width: 600px)';
 
 // Answer key for the check-in; the wording is `lesson2.questions`.
 const KNOWLEDGE_QUESTIONS: KnowledgeQuestion[] = [
-  { optionIds: ['hidden', 'unopenable', 'carry'], correctId: 'hidden' },
+  { optionIds: ['trust', 'fire', 'far'], correctId: 'trust' },
 ];
 
 // The paper's flight between Andy and a spot.
@@ -244,15 +244,21 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
     timers.current.push(setTimeout(fn, ms));
   };
 
-  /** Fly the paper from `from` (Andy, or where a drag let go) to a spot; Andy reacts when it lands. */
+  /**
+   * Fly the paper from `from` (Andy, or where a drag let go) to a spot; Andy reacts when it lands.
+   * The learner checks every spot. Until the last one, the paper springs back to Andy; after the
+   * last, it settles in the safe (the best spot) and the lesson can go on.
+   */
   const placeAt = (id: SpotId, from: Point | null) => {
     if (busy.current || placed) return;
     const target = spotTarget(id);
     const home = paperHome();
     const start = from ?? home;
-    if (!target || !start || !home) return;
+    const keeperTarget = spotTarget(KEEPER);
+    if (!target || !start || !home || !keeperTarget) return;
     busy.current = true;
     const ms = reduceMotion() ? 0 : FLY_MS;
+    const allSeen = SPOTS.every((spot) => spot.id === id || explored.includes(spot.id));
     setGhost({ ...start, fly: false });
     // Two frames so the start position paints before the flight's transition begins.
     requestAnimationFrame(() => requestAnimationFrame(() => setGhost({ ...target, fly: true })));
@@ -260,16 +266,23 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
       setLastSpot(id);
       setAttempt((n) => n + 1);
       setExplored((list) => (list.includes(id) ? list : [...list, id]));
-      if (id === KEEPER) {
+      const settle = () => {
         setPlaced(true);
         setGhost(null);
         busy.current = false;
+      };
+      if (allSeen && id === KEEPER) {
+        settle();
         return;
       }
-      // Any other spot: a beat on it, then the paper springs back to Andy.
+      // A beat on the spot, then the paper springs back to Andy, or into the safe once every spot is checked.
       later(() => {
-        setGhost({ ...home, fly: true });
+        setGhost({ ...(allSeen ? keeperTarget : home), fly: true });
         later(() => {
+          if (allSeen) {
+            settle();
+            return;
+          }
           setGhost(null);
           busy.current = false;
         }, ms);

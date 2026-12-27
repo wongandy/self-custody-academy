@@ -97,7 +97,7 @@ const en = {
       },
       {
         title: 'How to Store Your Seed Phrase Safely',
-        description: 'How to store your Bitcoin seed phrase (recovery phrase) safely: keep your 12 words on paper, safe from fire, flood and prying eyes. A free interactive lesson.',
+        description: 'How to store your Bitcoin seed phrase (recovery phrase) safely: keep your 12 words on paper, safe from fire, theft and prying eyes. A free interactive lesson.',
       },
       {
         title: 'Connect a Hardware Wallet to an App',
@@ -303,7 +303,7 @@ const en = {
     ],
     descriptions: [
       'Initialize your device and write down your recovery phrase.',
-      'Keep your 12 words safe from fire, flood and prying eyes.',
+      'Keep your 12 words safe from fire, theft and prying eyes.',
       'Pair your device with an app to see your balance.',
       'Create and check an address, then receive your first bitcoin.',
       'Restore your wallet from the recovery phrase if the device is lost.',
@@ -423,11 +423,10 @@ const en = {
   // Lesson 2 — Store your recovery phrase (no device: Andy reacts to hiding spots in a room).
   lesson2: {
     intro: [
-      "You wrote your 12 words on your recovery sheet. Your device can be replaced, but those words can't.",
-      'So keep them on the sheet only. Never take a photo of them or type them into anything.',
+      "You wrote your 12 words on your recovery sheet. Your device can be replaced, but those words can't. So where you keep that sheet matters.",
     ],
     spots: {
-      intro: "Here's a typical home. Where would you keep your sheet{icon}? Drag it to a spot, or tap one.",
+      intro: "Here's a typical home. Tap each spot to see how safe it is.",
       roomAria: 'A room with a window, a desk, a backpack on a hook, a bookshelf, a safe and a fridge',
       paperAria: 'Your recovery sheet. Drag it to a spot, or tap a spot.',
       names: {
@@ -445,24 +444,24 @@ const en = {
       reactions: {
         backpack: 'It goes everywhere you go. So it can get lost, stolen or looked through.',
         fridge: 'Everyone who visits will see it. Never leave it on display.',
-        book: "Guests won't find it, so that's fine against theft. But books burn, and they get given away in a clear-out.",
-        safe: 'Good choice. Locked, and built to survive a fire. Bolt it down if you can.',
+        book: "It's well hidden. But books burn, and they get borrowed, donated or thrown out.",
+        safe: 'Good spot. Locked, and built to survive a fire. Bolt it down if you can.',
         relative: 'It survives a fire at your home. But whoever holds it can take your bitcoin, even your relatives.',
       },
     },
     knowledgePrompts: ['Before you go, one quick question.'],
     questions: [
       {
-        question: 'Why is a fireproof safe a good spot?',
+        question: "Why is a relative's home risky?",
         options: {
-          hidden: "It's locked, and it survives a fire",
-          unopenable: 'Nobody can ever open it',
-          carry: 'You can take it everywhere',
+          trust: 'They could take your bitcoin',
+          fire: 'It could burn in a fire',
+          far: "It's too far away",
         },
-        correctLine: 'Right. Locked away, and tough enough for a fire.',
+        correctLine: 'Right. Whoever holds your words can take your bitcoin, even family.',
         wrongLines: {
-          unopenable: 'Any safe can be opened with enough time. Try again.',
-          carry: 'A safe stays in one place. Try again.',
+          fire: "It's away from your home, so a fire there won't reach it. Try again.",
+          far: "Distance isn't the problem. You'll rarely need the sheet. Try again.",
         },
       },
     ],
