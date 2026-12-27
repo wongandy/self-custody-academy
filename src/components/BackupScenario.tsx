@@ -44,7 +44,6 @@ const SPOTS: { id: SpotId; verdict: Verdict }[] = [
   { id: 'safe', verdict: 'good' },
 ];
 // The one spot that keeps the paper.
-const KEEPER: SpotId = 'safe';
 
 type Marker = { x: number; y: number; above?: boolean };
 type Room = { src: string; width: number; height: number; markers: Record<SpotId, Marker> };
@@ -246,16 +245,15 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
 
   /**
    * Fly the paper from `from` (Andy, or where a drag let go) to a spot; Andy reacts when it lands.
-   * The learner checks every spot. Until the last one, the paper springs back to Andy; after the
-   * last, it settles in the safe (the best spot) and the lesson can go on.
+   * The learner checks every spot. After each one the paper springs back to Andy; after the
+   * last, the lesson can go on.
    */
   const placeAt = (id: SpotId, from: Point | null) => {
     if (busy.current || placed) return;
     const target = spotTarget(id);
     const home = paperHome();
     const start = from ?? home;
-    const keeperTarget = spotTarget(KEEPER);
-    if (!target || !start || !home || !keeperTarget) return;
+    if (!target || !start || !home) return;
     busy.current = true;
     const ms = reduceMotion() ? 0 : FLY_MS;
     const allSeen = SPOTS.every((spot) => spot.id === id || explored.includes(spot.id));
@@ -266,23 +264,11 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
       setLastSpot(id);
       setAttempt((n) => n + 1);
       setExplored((list) => (list.includes(id) ? list : [...list, id]));
-      const settle = () => {
-        setPlaced(true);
-        setGhost(null);
-        busy.current = false;
-      };
-      if (allSeen && id === KEEPER) {
-        settle();
-        return;
-      }
-      // A beat on the spot, then the paper springs back to Andy, or into the safe once every spot is checked.
+      // A beat on the spot, then the paper springs back to Andy.
       later(() => {
-        setGhost({ ...(allSeen ? keeperTarget : home), fly: true });
+        setGhost({ ...home, fly: true });
         later(() => {
-          if (allSeen) {
-            settle();
-            return;
-          }
+          if (allSeen) setPlaced(true);
           setGhost(null);
           busy.current = false;
         }, ms);
@@ -340,7 +326,7 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
     if (!busy.current) setGhost(null);
   };
 
-  const showPaper = beat.task === 'spots' && !check.active && !placed;
+  const showPaper = beat.task === 'spots' && !check.active;
 
   // Once Andy has asked for the paper, it lifts toward the room and settles back, once,
   // to show it can be moved. Lessons 1 and 5 keep their paper still: there it's only tapped.
@@ -426,13 +412,14 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
             {showPaper && (
               <button
                 ref={paperRef}
-                className={`paper-reveal-btn paper-reveal-pop bk-paper-drag ${ghost ? 'is-away' : 'paper-reveal-pulse'} ${hinting && !ghost ? 'is-hinting' : ''}`}
+                className={`paper-reveal-btn paper-reveal-pop bk-paper-drag ${ghost ? 'is-away' : placed ? '' : 'paper-reveal-pulse'} ${hinting && !ghost ? 'is-hinting' : ''}`}
                 type="button"
                 onPointerDown={onPaperDown}
                 onPointerMove={onPaperMove}
                 onPointerUp={onPaperUp}
                 onPointerCancel={onPaperCancel}
                 onClick={onPaperClick}
+                disabled={placed}
                 aria-label={l.spots.paperAria}
                 title={l.spots.paperAria}
               >
@@ -503,7 +490,6 @@ function SpotsScene({
   spotRef: (id: SpotId, el: HTMLButtonElement | null) => void;
 }) {
   const room = useMediaQuery(PHONE_QUERY) ? ROOM_TALL : ROOM_WIDE;
-  const keeper = room.markers[KEEPER];
   return (
     <div className={`bk-card bk-room ${nudging ? 'is-nudging' : ''}`}>
       <div className="bk-canvas bk-room-canvas" role="group" aria-label={l.spots.roomAria}>
@@ -530,11 +516,6 @@ function SpotsScene({
             </button>
           );
         })}
-        {placed && (
-          <span className="bk-paper-placed" style={{ left: `${keeper.x}%`, top: `${keeper.y}%` }} aria-hidden="true">
-            <SheetIcon className="sheet-icon-big" />
-          </span>
-        )}
       </div>
     </div>
   );
