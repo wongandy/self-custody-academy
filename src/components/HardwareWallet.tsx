@@ -19,6 +19,7 @@ export type WalletPhase =
   | 'menu'
   | 'create-intro'
   | 'create-words'
+  | 'create-backup'
   | 'create-quiz'
   | 'create-done'
   | 'recover-intro'
@@ -175,8 +176,8 @@ export default function HardwareWallet({ onComplete, onPowerChange, onPhaseChang
     () => {
       if (wiped) {
         return [
-          { label: 'Create wallet', phase: 'create-intro' },
-          { label: 'Recover wallet', phase: 'recover-intro' as MenuPhase },
+          { label: 'New seed', phase: 'create-intro' },
+          { label: 'Enter seed', phase: 'recover-intro' as MenuPhase },
         ];
       }
       if (mode === 'withdraw' || isReadyMenu) {
@@ -186,8 +187,8 @@ export default function HardwareWallet({ onComplete, onPowerChange, onPhaseChang
         ];
       }
       return [
-        { label: mode === 'recover' ? 'Recover wallet' : 'Create wallet', phase: mode === 'recover' ? 'recover-intro' : 'create-intro' },
-        ...(mode === 'setup' ? [{ label: 'Recover wallet', phase: 'recover-soon' as MenuPhase }] : []),
+        { label: mode === 'recover' ? 'Enter seed' : 'New seed', phase: mode === 'recover' ? 'recover-intro' : 'create-intro' },
+        ...(mode === 'setup' ? [{ label: 'Enter seed', phase: 'recover-soon' as MenuPhase }] : []),
       ];
     },
     [mode, isReadyMenu, wiped],
@@ -588,6 +589,8 @@ export default function HardwareWallet({ onComplete, onPowerChange, onPhaseChang
     } else if (phase === 'create-intro') {
       updatePhase('create-words');
     } else if (phase === 'create-words') {
+      updatePhase('create-backup');
+    } else if (phase === 'create-backup') {
       const positions: number[] = [];
       while (positions.length < 3) {
         const pos = Math.floor(Math.random() * 12);
@@ -699,7 +702,7 @@ export default function HardwareWallet({ onComplete, onPowerChange, onPhaseChang
         return;
       }
     }
-    if (expectedAction.type === 'confirm' && (phase === 'create-intro' || phase === 'create-words' || phase === 'create-quiz' || phase === 'connect-confirm')) {
+    if (expectedAction.type === 'confirm' && (phase === 'create-intro' || phase === 'create-words' || phase === 'create-backup' || phase === 'create-quiz' || phase === 'connect-confirm')) {
       onUnexpectedAction?.();
       return;
     }
@@ -816,7 +819,7 @@ export default function HardwareWallet({ onComplete, onPowerChange, onPhaseChang
             )}
             {phase === 'create-intro' && (
               <div className="hw-screen-text">
-                <span className="hw-screen-title">Create wallet</span>
+                <span className="hw-screen-title">New seed</span>
                 <p className="hw-screen-body">
                   You will receive a 12-word recovery phrase. Write it down on paper — never photograph or type it on a computer.
                 </p>
@@ -848,9 +851,14 @@ export default function HardwareWallet({ onComplete, onPowerChange, onPhaseChang
                 </div>
               </div>
             )}
+            {phase === 'create-backup' && (
+              <div className="hw-screen-text">
+                <span className="hw-screen-title">Back up</span>
+                <p className="hw-screen-body">Your 12 words on paper are your backup. Press ✓ to check them.</p>
+              </div>
+            )}
             {phase === 'create-quiz' && (
               <div className="hw-screen-text">
-                {/* <span className="hw-screen-title">Word {currentQuizPosition + 1}</span> */}
                 <p className="hw-screen-body">Which word is in position {currentQuizPosition + 1}?</p>
                 <div className="hw-quiz-options">
                   {quizOptions.map((opt, i) => (
@@ -882,12 +890,12 @@ export default function HardwareWallet({ onComplete, onPowerChange, onPhaseChang
             {phase === 'create-done' && (
               <div className="hw-screen-text hw-screen-success">
                 <CheckCircle2 size={28} strokeWidth={1.8} />
-                <span className="hw-screen-title">Wallet created!</span>
+                <span className="hw-screen-title">Backup verified!</span>
               </div>
             )}
             {phase === 'recover-intro' && (
               <div className="hw-screen-text">
-                <span className="hw-screen-title">Recover wallet</span>
+                <span className="hw-screen-title">Enter seed</span>
                 <p className="hw-screen-body">
                   Tap the top row to type each word directly — or use Up/Down to pick a letter or suggested word, ✓ to confirm, and X to backspace.
                 </p>

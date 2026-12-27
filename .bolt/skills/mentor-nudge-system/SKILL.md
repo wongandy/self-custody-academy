@@ -87,7 +87,7 @@ const expectedAction: ExpectedAction =
   walletPhase === 'off'
     ? { type: 'power-on' }
     : walletPhase === 'menu'
-      ? { type: 'confirm-menu-item', label: 'Create wallet' }
+      ? { type: 'confirm-menu-item', label: 'New seed' }
       : /* ...other phases... */
       : { type: 'none' };
 
@@ -114,7 +114,7 @@ export type ExpectedAction =
 ```
 
 - `power-on` — the only correct action is turning the device on.
-- `confirm-menu-item` — the learner must confirm a specific menu item by label (e.g. "Create wallet").
+- `confirm-menu-item` — the learner must confirm a specific menu item by label (e.g. "New seed").
 - `confirm` — the learner must press the confirm/check button (used during word entry and quiz phases).
 - `none` — no expectation; all actions are allowed.
 
@@ -235,7 +235,7 @@ useEffect(() => () => {
 // Expected action from current phase
 const expectedAction: ExpectedAction =
   walletPhase === 'off' ? { type: 'power-on' }
-  : walletPhase === 'menu' ? { type: 'confirm-menu-item', label: 'Create wallet' }
+  : walletPhase === 'menu' ? { type: 'confirm-menu-item', label: 'New seed' }
   : { type: 'none' };
 
 // Pass to device

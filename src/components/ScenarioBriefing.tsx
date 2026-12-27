@@ -219,6 +219,7 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
     menu: l1.menu,
     'create-intro': l1.createIntro,
     'create-words': createWordsLines[0],
+    'create-backup': l1.createBackup,
     'create-quiz': createQuizLine,
     'create-done': l1.createDone[0],
     'recover-intro': l1.recoverLater,
@@ -235,7 +236,7 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
   // its button by his portrait ('tuck'), and at the word check that button opens it ('open').
   const copyingWords = walletPhase === 'create-words' && createWordsStep === 1;
   const paperAvailable =
-    (walletPhase === 'create-quiz' || (walletPhase === 'create-words' && createWordsStep > 1)) &&
+    (walletPhase === 'create-quiz' || walletPhase === 'create-backup' || (walletPhase === 'create-words' && createWordsStep > 1)) &&
     !knowledgeCheckActive;
   const sheetMode: SheetMode = copyingWords
     ? 'copy'
@@ -251,7 +252,7 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
     ? currentIntroMessage
     : knowledgeCheckActive
       ? knowledgeFeedback === 'wrong'
-        ? t.common.wrongAnswer
+        ? (wrongOptionId && (currentQuizText?.wrongLines as Record<string, string> | undefined)?.[wrongOptionId]) || t.common.wrongAnswer
         : knowledgeFeedback === 'correct'
           ? currentQuizText?.correctLine ?? knowledgePrompt
           : knowledgePrompt
@@ -367,7 +368,7 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
     if (walletPhase === 'create-done') {
       setCreateDoneStep(0);
     }
-    if (walletPhase !== 'create-quiz') {
+    if (walletPhase !== 'create-quiz' && walletPhase !== 'create-backup') {
       setShowingWords(false);
     }
   }, [walletPhase]);
@@ -547,8 +548,8 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
     walletPhase === 'off'
       ? { type: 'power-on' }
       : walletPhase === 'menu'
-        ? { type: 'confirm-menu-item', label: 'Create wallet' }
-      : walletPhase === 'create-intro' || walletPhase === 'create-words' || walletPhase === 'create-quiz'
+        ? { type: 'confirm-menu-item', label: 'New seed' }
+      : walletPhase === 'create-intro' || walletPhase === 'create-words' || walletPhase === 'create-backup' || walletPhase === 'create-quiz'
           ? { type: 'confirm' }
           : { type: 'none' };
 

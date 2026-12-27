@@ -18,7 +18,7 @@ const WRONG_INDEX = 7;
 const SHEET_WORDS = DEVICE_WORDS.map((w, i) => (i === WRONG_INDEX ? 'cable' : w));
 
 const COPY = {
-  create: 'Press ✓ to create your wallet.',
+  create: 'Press ✓ to create your seed.',
   write: 'Okay, time to copy the phrase onto your sheet.',
   ask: 'Your words are on the sheet. What next?',
   fund: 'Add bitcoin',
@@ -140,7 +140,7 @@ export default function MistakeCase4({ onClose }: { onClose: () => void }) {
                       <div className="hw-wallet-screen">
                         {step === 'create' && (
                           <div className="hw-screen-text">
-                            <span className="hw-screen-title">Create wallet</span>
+                            <span className="hw-screen-title">New seed</span>
                             <p className="hw-screen-body">
                               You will receive a 12-word recovery phrase. Write it down on paper — never photograph or type it on a computer.
                             </p>

@@ -6048,6 +6048,11 @@ html.theme-light {
   color: #ec6a5e;
 }
 
+/* The portrait tag already names the mentor in check-ins; the bubble doesn't repeat it. */
+.knowledge-check-layout .mentor-bubble-name {
+  display: none;
+}
+
 @media (max-width: 600px) {
   .knowledge-check-scene {
     padding: 72px 16px 20px;
