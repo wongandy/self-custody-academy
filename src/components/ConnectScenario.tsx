@@ -272,7 +272,7 @@ export default function ConnectScenario({ onComplete }: ConnectScenarioProps) {
   const lineTerm = termForLine(message, [[t.lesson3.keystoreDetails[1], t.terms.privateKey]]);
 
   const walletVisible = stepIndex >= WALLET_INTRO_INDEX;
-  const spotlight = !walletVisible;
+  const spotlight = !walletVisible && !check.active;
   const mobileCableHalf = isMobile && walletVisible && step.kind === 'device-arrival' && arrivalStarted && !mobileDeviceEntered;
   const showCable = mobileCableHalf || connection === 'plugging' || connection === 'seating' || connection === 'linked';
   const mobileCordEntering = mobileCableHalf && !mobileCordSeated;

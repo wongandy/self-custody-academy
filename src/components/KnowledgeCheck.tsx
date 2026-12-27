@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { fmt, useI18n } from '@/lib/i18n';
 
@@ -32,6 +32,25 @@ function shuffled<T>(items: readonly T[]): T[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+/**
+ * Dev shortcut: Ctrl+E (Cmd+E on Mac) skips the rest of the lesson and opens its check-in.
+ * Only in dev builds; does nothing while `active` (the check-in is already open).
+ */
+export function useSkipToCheckIn(active: boolean, skipToCheckIn: () => void) {
+  const latest = useRef(skipToCheckIn);
+  latest.current = skipToCheckIn;
+  useEffect(() => {
+    if (!import.meta.env.DEV || active) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'e') return;
+      e.preventDefault();
+      latest.current();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [active]);
 }
 
 export function useKnowledgeCheck(questions: readonly KnowledgeQuestion[], copy: KnowledgeCopy, onFinish: () => void) {
@@ -70,6 +89,8 @@ export function useKnowledgeCheck(questions: readonly KnowledgeQuestion[], copy:
     resetAnswer();
     setActive(true);
   }, [questions]);
+
+  useSkipToCheckIn(active, start);
 
   const choose = (optionId: string) => {
     if (answered) return;

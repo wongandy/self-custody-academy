@@ -145,7 +145,7 @@ export default function RecoverScenario({ onComplete, onBack }: RecoverScenarioP
   // The wallet stays hidden, and Andy stays in the spotlight, until his
   // hand-over line; that line is where the wallet window slides in.
   const walletVisible = introDone || introStep >= HANDOVER_INDEX;
-  const spotlight = !introDone && introStep < HANDOVER_INDEX;
+  const spotlight = !introDone && introStep < HANDOVER_INDEX && !check.active;
   const isInRecoverIntro = introDone && walletPhase === 'recover-intro';
   const isInRecoverType = introDone && walletPhase === 'recover-type';
   const recoverIntroFinal = RECOVER_INTRO_COUNT - 1;

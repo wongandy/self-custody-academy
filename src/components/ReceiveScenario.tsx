@@ -228,7 +228,7 @@ function ReceiveMentorScene({ onFinish }: { onFinish: () => void }) {
       </span>,
     );
 
-  const spotlight = stage === 'intro';
+  const spotlight = stage === 'intro' && !check.active;
   useLaptopCableAlign(laptopBodyRef, !spotlight);
   useDeviceFit(deviceStageRef, isMobile && !spotlight && !check.active);
 
