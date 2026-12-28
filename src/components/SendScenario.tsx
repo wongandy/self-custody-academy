@@ -257,7 +257,7 @@ export default function SendScenario({ onComplete }: SendScenarioProps) {
   // Tappable term (TermPopup) for the line being shown, once it has finished typing.
   const lineTerm = termForLine(message, [[t.lesson7.intro[0], t.terms.signing], [t.lesson7.txSent, t.terms.broadcast], [t.lesson7.txSentDevice, t.terms.broadcast]]);
 
-  const spotlight = stage === 'intro';
+  const spotlight = stage === 'intro' && !check.active;
   useLaptopCableAlign(laptopBodyRef, !spotlight);
   useDeviceFit(deviceStageRef, isMobile && !spotlight && !check.active);
 

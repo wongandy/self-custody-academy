@@ -13163,6 +13163,45 @@ html.theme-light {
   transition: opacity 200ms ease;
 }
 
+/* In Lesson 1 the box's stage must be exactly as tall as the device stage that replaces it, at
+   every screen size, or Andy's bubble jumps. On phones the device is drawn smaller, so the box is too. */
+.hw-wallet-slot .unbox-stage {
+  min-height: 476px;
+}
+
+@media (max-height: 720px) and (min-width: 601px) {
+  .hw-wallet-slot .unbox-stage {
+    min-height: 448px;
+  }
+
+  .hw-wallet-slot .unbox-scene {
+    width: 211px;
+    height: 404px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hw-wallet-slot .unbox-stage {
+    min-height: 426px;
+  }
+
+  .hw-wallet-slot .unbox-scene {
+    width: 200px;
+    height: 382px;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 600px) {
+  .hw-wallet-slot .unbox-stage {
+    min-height: 418px;
+  }
+
+  .hw-wallet-slot .unbox-scene {
+    width: 192px;
+    height: 366px;
+  }
+}
+
 /* Where the device sits in the tray art (DEVICE_SPOT in UnboxScene.tsx sets its box):
    measured to launch the live device from. */
 .unbox-device-spot {

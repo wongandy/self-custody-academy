@@ -20,6 +20,7 @@ import en from '@/locales/en';
 import { fmt, renderWithIcon, useI18n, withIconMark } from '@/lib/i18n';
 import { termForLine, withTerm } from '@/components/TermPopup';
 import MentorDots, { type DotRun } from '@/components/MentorDots';
+import { useSkipToCheckIn } from '@/components/KnowledgeCheck';
 
 const NUDGE_DURATION_MS = 1250;
 // `{paper}` in a line marks the recovery sheet button's icon, next to any `{icon}` device button.
@@ -425,6 +426,18 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
     }
   }, [walletPhase]);
 
+  const startKnowledgeCheck = () => {
+    setQuiz(shuffled(KNOWLEDGE_QUESTIONS).map((question) => ({ question, optionIds: shuffled(question.optionIds) })));
+    setQuizIndex(0);
+    setKnowledgeCheckActive(true);
+  };
+
+  useSkipToCheckIn(knowledgeCheckActive, () => {
+    setBagOpen(false);
+    setIntroDone(true);
+    startKnowledgeCheck();
+  });
+
   const handleContinue = () => {
     if (bagOpen) return;
     if (!done) {
@@ -470,9 +483,7 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
         setCreateDoneStep((step) => step + 1);
         return;
       }
-      setQuiz(shuffled(KNOWLEDGE_QUESTIONS).map((question) => ({ question, optionIds: shuffled(question.optionIds) })));
-      setQuizIndex(0);
-      setKnowledgeCheckActive(true);
+      startKnowledgeCheck();
       return;
     }
     if (walletPhase === 'ready-menu') {

@@ -308,7 +308,7 @@ function WithdrawMentorScene({ onFinish }: { onFinish: () => void }) {
   // Tappable term (TermPopup) for the line being shown, once it has finished typing.
   const lineTerm = termForLine(message, [[t.lesson6.waiting, t.terms.confirm], [t.lesson6.finished, t.terms.networkFee]]);
 
-  const spotlight = stage === 'intro';
+  const spotlight = stage === 'intro' && !check.active;
   useLaptopCableAlign(laptopBodyRef, !spotlight);
   useDeviceFit(deviceStageRef, isMobile && !spotlight && !check.active && viewingDevice);
 

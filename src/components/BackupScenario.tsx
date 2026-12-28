@@ -106,7 +106,9 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
 
   const [beatIndex, setBeatIndex] = useState(0);
   const beat = BEATS[beatIndex];
-  const spotlight = beatIndex < SPOTLIGHT_BEATS;
+  const check = useKnowledgeCheck(KNOWLEDGE_QUESTIONS, l, onComplete);
+  // Off once the check-in opens (it can open early, from the Ctrl+E dev shortcut).
+  const spotlight = beatIndex < SPOTLIGHT_BEATS && !check.active;
 
   const [explored, setExplored] = useState<SpotId[]>([]);
   const [lastSpot, setLastSpot] = useState<SpotId | null>(null);
@@ -119,8 +121,6 @@ export default function BackupScenario({ onComplete }: BackupScenarioProps) {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const paperRef = useRef<HTMLButtonElement>(null);
   const spotEls = useRef<Partial<Record<SpotId, HTMLButtonElement | null>>>({});
-
-  const check = useKnowledgeCheck(KNOWLEDGE_QUESTIONS, l, onComplete);
 
   const solved = beat.task === 'spots' ? placed : true;
 
