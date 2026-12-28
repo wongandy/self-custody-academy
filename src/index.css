@@ -9825,22 +9825,45 @@ html.theme-light {
     margin-top: var(--paged-lane);
   }
 
-  /* Wallet software panel: the cord rises into the laptop's underside and seats
-     with a click. Only then does the switcher appear (ConnectScenario's
-     CORD_SEAT_MS). Flipping back to this panel later shows it already plugged in. */
+  /* Wallet software panel: the cord was plugged in while zoomed out, so here its
+     end is simply already in the laptop's underside, running off the screen edge. */
 
   .scenario-page-connect.connect-paged .connect-cable.cable-under-wallet .plug-start {
     animation: none;
   }
 
-  .scenario-page-connect.connect-paged .connect-cable.cable-under-wallet.is-entering .plug-end-track {
-    animation: cable-cord-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Zoomed out (ConnectScenario's mobileOverview): laptop, cord and device stacked
+     as on tablets, scaled down from the top center (inline `scale`) to fit the
+     panels' height. The captions would be too small to read, so they're hidden. */
+
+  .scenario-page-connect.connect-paged .connect-duo.is-wide.is-overview {
+    padding-bottom: 0;
   }
 
-  .scenario-page-connect.connect-paged .connect-cable.cable-under-wallet.is-entering .plug-start {
-    animation:
-      cable-plug-settle-up 240ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both,
-      cable-seat-glow 460ms ease-out 540ms both;
+  .scenario-page-connect.connect-paged .connect-duo.is-overview .device-caption,
+  .scenario-page-connect.connect-paged .connect-duo.is-overview .hw-device-label {
+    visibility: hidden;
+  }
+
+  .scenario-page-connect.connect-paged .connect-duo.is-overview > .connect-cable {
+    width: 56px;
+    height: 72px;
+  }
+
+  .scenario-page-connect.connect-paged .connect-duo.is-overview .connect-device-stage {
+    height: auto;
+  }
+
+  .scenario-page-connect.connect-paged .connect-duo.is-overview .connect-device-stage .hw-wallet-device {
+    transform: none;
+    margin-bottom: 0;
+  }
+
+  /* Zooming back in: the device and the full cord fade out as the laptop grows */
+  .scenario-page-connect.connect-paged .connect-duo.is-overview-leaving > .connect-cable,
+  .scenario-page-connect.connect-paged .connect-duo.is-overview-leaving .connect-device-stage {
+    opacity: 0;
+    transition: opacity 200ms ease;
   }
 
   /* Hardware wallet panel: same height as the laptop panel, with the device
@@ -9872,12 +9895,6 @@ html.theme-light {
       cable-plug-settle-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both,
       cable-seat-glow 460ms ease-out 20ms both;
   }
-}
-
-@keyframes cable-cord-rise {
-  from { opacity: 0; transform: translateY(24px); }
-  40% { opacity: 1; }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 /* A ring flashes out from the plug as it clicks home; the first two shadows
@@ -13161,6 +13178,45 @@ html.theme-light {
   left: -60px;
   right: -60px;
   transition: opacity 200ms ease;
+}
+
+/* In Lesson 1 the box's stage must be exactly as tall as the device stage that replaces it, at
+   every screen size, or Andy's bubble jumps. On phones the device is drawn smaller, so the box is too. */
+.hw-wallet-slot .unbox-stage {
+  min-height: 476px;
+}
+
+@media (max-height: 720px) and (min-width: 601px) {
+  .hw-wallet-slot .unbox-stage {
+    min-height: 448px;
+  }
+
+  .hw-wallet-slot .unbox-scene {
+    width: 211px;
+    height: 404px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hw-wallet-slot .unbox-stage {
+    min-height: 426px;
+  }
+
+  .hw-wallet-slot .unbox-scene {
+    width: 200px;
+    height: 382px;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 600px) {
+  .hw-wallet-slot .unbox-stage {
+    min-height: 418px;
+  }
+
+  .hw-wallet-slot .unbox-scene {
+    width: 192px;
+    height: 366px;
+  }
 }
 
 /* Where the device sits in the tray art (DEVICE_SPOT in UnboxScene.tsx sets its box):
