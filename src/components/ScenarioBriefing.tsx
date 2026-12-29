@@ -126,7 +126,6 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
   const [menuSelection, setMenuSelection] = useState<'create-intro' | 'recover-intro' | 'send-blocked'>('create-intro');
   const [createWordsStep, setCreateWordsStep] = useState(0);
   const [createDoneStep, setCreateDoneStep] = useState(0);
-  const [readyMenuSeen, setReadyMenuSeen] = useState(false);
   const [readyMenuHint, setReadyMenuHint] = useState(false);
   const [resetRefused, setResetRefused] = useState(false);
   const [knowledgeCheckActive, setKnowledgeCheckActive] = useState(false);
@@ -200,6 +199,12 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
   const walletVisible = introStep >= BOX_INDEX;
   const spotlight = isInIntro && introStep < BOX_INDEX;
   const createDoneLastStep = createDoneStep >= CREATE_DONE_COUNT - 1;
+  // On Andy's last line the device moves on to its home menu, the screen Lesson 3 starts
+  // on. It's only shown: the lesson itself stays on 'create-done' until the check-in.
+  const showHomeMenu = walletPhase === 'create-done' && createDoneLastStep;
+  const handlePhaseChange = useCallback((phase: WalletPhase) => {
+    if (phase !== 'ready-menu') setWalletPhase(phase);
+  }, []);
   const currentQuizEntry = quiz[quizIndex] ?? quiz[0] ?? null;
   const currentQuizText = currentQuizEntry ? l1.questions[currentQuizEntry.question.textIndex] : null;
   const quizOptionLabel = (optionId: string) =>
@@ -351,7 +356,8 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
     canContinue ||
     knowledgeCheckActive ||
     (isInIntro && !done) ||
-    ((walletPhase === 'create-words' || walletPhase === 'create-done') && !done);
+    walletPhase === 'create-done' ||
+    (walletPhase === 'create-words' && !done);
 
   useEffect(() => {
     if (walletPhase !== 'off' && !introDone) {
@@ -519,7 +525,6 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
       setWrongAttempt(0);
       return;
     }
-    setReadyMenuSeen(true);
     setReadyMenuHint(false);
     onComplete();
   };
@@ -754,12 +759,12 @@ function ScenarioBriefing({ onComplete, bagPrototype = false }: ScenarioBriefing
             >
             <HardwareWallet
               onComplete={() => {}}
-              onPhaseChange={setWalletPhase}
+              onPhaseChange={handlePhaseChange}
               onMenuSelectionChange={setMenuSelection}
               onReadyMenuSelect={handleReadyMenuSelect}
               onFactoryResetAttempt={handleFactoryResetAttempt}
               onUnexpectedAction={handleUnexpectedAction}
-              advanceToReadyMenu={readyMenuSeen}
+              advanceToReadyMenu={showHomeMenu}
               expectedAction={expectedAction}
               locked={deviceLocked}
               idle={canContinue}

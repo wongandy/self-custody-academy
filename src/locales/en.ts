@@ -391,7 +391,7 @@ const en = {
     createDone: [
       "Nice work — your backup is verified! Remember, your Bitcoin doesn't live on this device. It stays on the blockchain.",
       'The device just holds the private keys that let you spend it.',
-      'Your next job: find a safe place for your sheet.',
+      "We'll use this menu in later lessons. First, let's find a safe place for your sheet.",
     ],
     recoverLater: "We'll cover wallet recovery later. Select New\u00A0seed for now.",
     sendBlocked: "Signing transactions isn't part of this lesson — you'll learn it later.",
