@@ -414,7 +414,7 @@ const en = {
     // The device starts in its retail box, which the learner opens.
     box: {
       arrive: "Time to unbox it. Click the box.",
-      opened: 'Inside: your device, a USB cable and a blank recovery sheet.',
+      opened: 'Inside: your device, a USB cable and a recovery sheet. The sheet should always be blank.',
       boxAria: 'Open the box',
       trayAlt: 'The open box: the device, a USB cable and a blank recovery sheet with 12 numbered lines',
     },
@@ -471,15 +471,15 @@ const en = {
   // Maria switched on (src/lib/mentors.ts) Andy hands over to her instead.
   lesson3: {
     solo: [
-      "Now let's connect your hardware wallet to a wallet software — a laptop app for viewing your wallet's balance, history and payments.",
-      "You already have one installed called Cairn. Let's open it and take a look.",
+      "Now let's connect your hardware wallet to wallet software: a laptop app that shows your balance and payments.",
+      "I've installed one for you called Cairn. It's our practice app, but real ones work much the same way.",
     ],
     andy: [
-      "Now let's connect your hardware wallet to a wallet software. Maria is our expert here, so I'll hand you over to her!",
+      "Now let's connect your hardware wallet to wallet software. Maria is our expert here, so I'll hand you over to her!",
     ],
     maria: [
-      "Hi, I'm Maria! I'll help you safely connect your device to a wallet software — a laptop app for viewing your wallet's balance, history and payments.",
-      "You already have one installed called Cairn. Let's open it and take a look.",
+      "Hi, I'm Maria! I'll help you safely connect your device to wallet software: a laptop app that shows your balance and payments.",
+      "I've installed one for you called Cairn. It's our practice app, but real ones work much the same way.",
     ],
     walletWaiting: "Let's wait for it to finish initializing.",
     walletIntro: "Cairn is open, but it has no wallet yet. Since we're setting up your hardware wallet for the first time, click New Wallet.",
