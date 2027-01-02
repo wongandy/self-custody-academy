@@ -414,7 +414,7 @@ const en = {
     // The device starts in its retail box, which the learner opens.
     box: {
       arrive: "Time to unbox it. Click the box.",
-      opened: 'Inside: your device, a USB cable and a recovery sheet. The sheet should always be blank.',
+      opened: 'Inside: your device, a USB cable and a recovery sheet. If the sheet isn\'t blank, don\'t use the device.',
       boxAria: 'Open the box',
       trayAlt: 'The open box: the device, a USB cable and a blank recovery sheet with 12 numbered lines',
     },
@@ -505,6 +505,8 @@ const en = {
     ],
     openTransactions: "Now let's look at your wallet's history. Click the Transactions tab.",
     connected: "Empty for now — that's normal for a brand-new wallet. From here on, this tab shows your balance and every payment you receive or send.",
+    // The last line before the check-in: Cairn is only the Academy's practice app.
+    realApp: 'For your own wallet, use a real app like Sparrow, and only download it from its official website.',
     knowledgePrompts: ['Before you go, one quick question.'],
     questions: [
       {

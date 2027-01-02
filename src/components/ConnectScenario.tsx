@@ -31,7 +31,8 @@ type Step =
   | { kind: 'device-prompt' }
   | { kind: 'keystore-details' }
   | { kind: 'open-transactions' }
-  | { kind: 'connected' };
+  | { kind: 'connected' }
+  | { kind: 'real-app' };
 
 type ConnectionPhase = 'idle' | 'arriving' | 'plugging' | 'seating' | 'linked';
 
@@ -86,6 +87,7 @@ const STEPS: Step[] = [
   ...en.lesson3.keystoreDetails.map((): Step => ({ kind: 'keystore-details' })),
   { kind: 'open-transactions' },
   { kind: 'connected' },
+  { kind: 'real-app' },
 ];
 
 const WALLET_INTRO_INDEX = STEPS.findIndex((s) => s.kind === 'wallet-intro');
@@ -172,6 +174,8 @@ function stepMessage(l4: Dictionary['lesson3'], step: Step, stepIndex: number): 
       return l4.openTransactions;
     case 'connected':
       return l4.connected;
+    case 'real-app':
+      return l4.realApp;
   }
 }
 
@@ -516,7 +520,7 @@ export default function ConnectScenario({ onComplete }: ConnectScenarioProps) {
       return;
     }
     if (devicePending || connecting || arrivalAnimating) return;
-    if (step.kind === 'connected') {
+    if (step.kind === 'real-app') {
       check.start();
       return;
     }
